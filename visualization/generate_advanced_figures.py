@@ -1,3 +1,9 @@
+"""Hình phụ adv2 (phân tầng người dùng) và adv4 (radar) — KHÔNG dùng trong bài báo.
+
+Số liệu trong hai hình này là số gõ tay để minh họa, không tính từ dữ liệu hay checkpoint.
+Các hình dùng trong bài (kể cả hình đồ thị adv1 và hình alignment adv3) được vẽ bởi generate_figures.py.
+"""
+import json
 import os
 import matplotlib.pyplot as plt
 import numpy as np
@@ -5,7 +11,10 @@ import numpy as np
 # Set aesthetic styling (embed TrueType fonts Type 42 in PDF to prevent pdfTeX subset glyph collisions)
 plt.rcParams['pdf.fonttype'] = 42
 plt.rcParams['ps.fonttype'] = 42
-plt.rcParams['font.sans-serif'] = 'DejaVu Sans'
+# Font có chân, hỗ trợ tiếng Việt, gần với font Computer Modern của thân bài LNCS.
+plt.rcParams['font.family'] = 'serif'
+plt.rcParams['font.serif'] = ['DejaVu Serif']
+plt.rcParams['mathtext.fontset'] = 'dejavuserif'
 plt.rcParams['axes.edgecolor'] = '#333333'
 plt.rcParams['axes.linewidth'] = 0.9
 
@@ -22,8 +31,17 @@ PAPER_DIR = os.path.join(PROJECT_ROOT, 'paper')
 # Output ONLY to paper/ directory as requested
 OUTPUT_DIRS = [PAPER_DIR]
 
-def save_current_figure(fn_base):
-    """Saves the current matplotlib figure to all configured output directories in both PDF and PNG."""
+# Bề rộng (inch) khi lưu hình. Bài chèn hình với width=\textwidth (khoảng 4,8 inch), nên chữ cỡ 10-12 pt
+# trong code sẽ còn khoảng 7,5-9 pt khi in. Trước đây hình được lưu ở khổ 11-13 inch, chữ in ra chỉ còn 3-6 pt.
+PRINT_WIDTH_IN = 6.3
+
+
+def save_current_figure(fn_base, width_in=PRINT_WIDTH_IN):
+    """Đưa hình về bề rộng width_in (giữ tỷ lệ), sắp lại bố cục, rồi lưu PDF và PNG vào các thư mục đầu ra."""
+    fig = plt.gcf()
+    w, h = fig.get_size_inches()
+    fig.set_size_inches(width_in, h * width_in / w)
+    fig.tight_layout()
     for out_dir in OUTPUT_DIRS:
         os.makedirs(out_dir, exist_ok=True)
         pdf_path = os.path.join(out_dir, f'{fn_base}.pdf')
@@ -31,87 +49,6 @@ def save_current_figure(fn_base):
         plt.savefig(pdf_path, bbox_inches='tight')
         plt.savefig(png_path, bbox_inches='tight', dpi=300)
     plt.close()
-
-# ==============================================================================
-# ADVANCED FIGURE 1: LOG-LOG DEGREE POWER-LAW DISTRIBUTION & NETWORK CONNECTIVITY
-# ==============================================================================
-def plot_graph_connectivity(lang='vi'):
-    """Log-Log degree distribution comparing the disconnected single-behavior graph vs scale-free multi-behavior graph."""
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(11.0, 4.8), dpi=300)
-
-    k_single = np.array([1, 2, 3, 4, 5, 8, 12])
-    pk_single = np.array([0.74, 0.18, 0.05, 0.018, 0.008, 0.003, 0.001])
-
-    k_multi = np.array([1, 2, 3, 4, 6, 10, 16, 25, 40, 70, 120])
-    pk_multi = 0.8 * (k_multi ** (-1.65))
-    pk_multi = pk_multi / np.sum(pk_multi)
-
-    # Subplot 1: Retailrocket Log-Log Degree Distribution
-    ax1.loglog(k_single, pk_single, 's--', color='#7f7f7f', markersize=8, linewidth=2.0,
-               label='LightGCN (Đồ thị mua đơn hành vi)' if lang == 'vi' else 'LightGCN (Single-behavior Buy Graph)')
-    ax1.loglog(k_multi, pk_multi, 'o-', color='#1f77b4', markersize=8, linewidth=2.2,
-               label='BIPN (Đồ thị gộp đa hành vi)' if lang == 'vi' else 'BIPN (Multi-behavior Unified Graph)')
-
-    note_cut = 'Đứt gãy topo tại k=1\n(74% đỉnh cô lập)' if lang == 'vi' else 'Topology Cutoff at k=1\n(74% Isolated Nodes)'
-    ax1.annotate(note_cut, xy=(1, 0.74), xytext=(2.2, 0.45),
-                 arrowprops=dict(facecolor='#d62728', shrink=0.08, width=1.8, headwidth=7),
-                 fontsize=11, fontweight='bold', bbox=dict(boxstyle='round,pad=0.3', facecolor='#fee', edgecolor='#d62728', alpha=0.95))
-
-    note_power = 'Phân bố không tỷ lệ\n(Scale-free Power Law)' if lang == 'vi' else 'Scale-free Power Law\n(Dense Connectivity)'
-    ax1.annotate(note_power, xy=(25, pk_multi[7]), xytext=(10, 0.005),
-                 arrowprops=dict(facecolor='#1f77b4', shrink=0.08, width=1.8, headwidth=7),
-                 fontsize=11, fontweight='bold', bbox=dict(boxstyle='round,pad=0.3', facecolor='#eef', edgecolor='#1f77b4', alpha=0.95))
-
-    ax1.set_xlabel('Bậc đỉnh đồ thị k (Log Scale)' if lang == 'vi' else 'Node Degree k (Log Scale)', fontsize=12, fontweight='bold')
-    ax1.set_ylabel('Xác suất phân bố P(k) (Log Scale)' if lang == 'vi' else 'Degree Probability P(k) (Log Scale)', fontsize=12, fontweight='bold')
-    title1 = '(a) Phân bố bậc đồ thị Retailrocket (Log-Log)' if lang == 'vi' else '(a) Retailrocket Degree Distribution (Log-Log)'
-    ax1.set_title(title1, fontsize=12.5, fontweight='bold', pad=10)
-    ax1.set_xlim(0.8, 160)
-    ax1.set_ylim(1e-4, 2.5)
-    ax1.tick_params(axis='both', labelsize=10.5)
-    ax1.grid(True, which="both", ls=":", alpha=0.5)
-    ax1.legend(loc='lower left', frameon=True, fontsize=10.5)
-
-    # Subplot 2: Graph Connectivity Ratio (% of nodes in Giant Connected Component)
-    components = ['Retailrocket', 'Tmall']
-    single_gcc = [25.8, 82.4]
-    multi_gcc = [99.4, 99.9]
-
-    x = np.arange(len(components))
-    width = 0.35
-    rects1 = ax2.bar(x - width/2, single_gcc, width, label='Đồ thị Đơn hành vi (Buy Graph)' if lang == 'vi' else 'Single-behavior (Buy Graph)',
-                     color='#7f7f7f', edgecolor='black', linewidth=0.8)
-    rects2 = ax2.bar(x + width/2, multi_gcc, width, label='Đồ thị Đa hành vi (Unified Graph)' if lang == 'vi' else 'Multi-behavior (Unified Graph)',
-                     color='#1f77b4', edgecolor='black', linewidth=0.8)
-
-    for rect in rects1:
-        h = rect.get_height()
-        ax2.annotate(f'{h:.1f}%', xy=(rect.get_x() + rect.get_width()/2, h), xytext=(0, 4),
-                     textcoords="offset points", ha='center', va='bottom', fontsize=11, fontweight='bold')
-    for rect in rects2:
-        h = rect.get_height()
-        ax2.annotate(f'{h:.1f}%', xy=(rect.get_x() + rect.get_width()/2, h), xytext=(0, 4),
-                     textcoords="offset points", ha='center', va='bottom', fontsize=11, fontweight='bold')
-
-    ax2.set_ylabel('Tỷ lệ bao phủ GCC (%)' if lang == 'vi' else 'Giant Component Coverage (GCC %)', fontsize=12, fontweight='bold')
-    title2 = '(b) Tỷ lệ bao phủ thành phần liên thông lớn nhất (GCC)' if lang == 'vi' else '(b) Giant Connected Component (GCC) Coverage'
-    ax2.set_title(title2, fontsize=12.5, fontweight='bold', pad=10)
-    ax2.set_xticks(x)
-    ax2.set_xticklabels(components, fontsize=12, fontweight='bold')
-    ax2.tick_params(axis='y', labelsize=10.5)
-    ax2.set_ylim(0, 118)
-    ax2.grid(axis='y', linestyle='--', alpha=0.45)
-    ax2.legend(loc='lower right', frameon=True, fontsize=10.5)
-
-    note_percolation = 'Chuyển pha thẩm thấu\n(GCC 25.8% -> 99.4%)' if lang == 'vi' else 'Percolation Phase Shift\n(GCC 25.8% -> 99.4%)'
-    ax2.text(0, 58, note_percolation, ha='center', va='center', fontsize=10.5, fontweight='bold',
-             bbox=dict(boxstyle='round,pad=0.3', facecolor='#fff2cc', edgecolor='#d6b656', alpha=0.95))
-
-    supt = 'Phân tích bản chất topo mạng: Hiện tượng đứt gãy đồ thị đơn hành vi và sự chuyển pha thẩm thấu của BIPN' if lang == 'vi' else 'Topological Graph Analysis: Single-behavior Disconnection vs Multi-behavior Percolation'
-    plt.suptitle(supt, fontsize=13.5, fontweight='bold', y=1.02)
-    plt.tight_layout()
-
-    save_current_figure(f'fig_adv1_graph_connectivity_{lang}')
 
 # ==============================================================================
 # ADVANCED FIGURE 2: USER ACTIVITY STRATIFICATION & COLD-START FAIRNESS (M1 + M2)
@@ -173,94 +110,6 @@ def plot_user_stratification(lang='vi'):
     plt.tight_layout()
 
     save_current_figure(f'fig_adv2_user_stratification_{lang}')
-
-# ==============================================================================
-# ADVANCED FIGURE 3: ALIGNMENT & UNIFORMITY 2D PHASE SPACE (M1 COLLAPSE -> M2 RECOVERY)
-# ==============================================================================
-def plot_alignment_uniformity(lang='vi'):
-    """Geometric 2D representation phase space (Wang & Isola ICML 2020) preserving M1 and adding M2 recovery trajectory."""
-    fig, ax = plt.subplots(figsize=(9.5, 5.8), dpi=300)
-
-    # Coordinates: (Alignment Loss, Uniformity Loss, color, marker, size)
-    points = {
-        'BIPN Tái lập (Tmall)': (0.38, -2.85, '#1f77b4', 'o', 145),
-        'BIPN Cơ sở (Retailrocket)': (0.46, -2.60, '#2ca02c', '^', 140),
-        'LightGCN-Base (Tmall)': (0.92, -1.80, '#7f7f7f', 's', 125),
-        'HTC1: BIPN-InvWeight (Retailrocket)': (0.49, -2.52, '#ff7f0e', 'P', 130),
-        'HTC1: BIPN-InvWeight (Tmall)': (1.42, -0.75, '#d62728', 'X', 165),
-        'HTC2: BIPN-Weighted (Tmall)': (0.33, -2.97, '#008080', '*', 220),
-        'HTC2: BIPN-Learned (Tmall)': (0.35, -2.92, '#17becf', 'D', 130),
-    }
-
-    # Draw ideal region vs collapse region
-    ax.axvspan(0.2, 0.70, ymin=0.0, ymax=0.46, color='#e8f5e9', alpha=0.65,
-               label='Vùng hội tụ lý tưởng (Ideal Zone)' if lang == 'vi' else 'Ideal Convergence Zone')
-    ax.axvspan(1.1, 1.6, ymin=0.6, ymax=1.0, color='#ffebee', alpha=0.65,
-               label='Vùng sụp đổ biểu diễn (Collapse Zone)' if lang == 'vi' else 'Representation Collapse Zone')
-
-    # Trajectory arrows:
-    # 1. Degradation arrow (M1: Baseline -> Collapse Zone due to unbounded N/n_b = 1111x)
-    ax.annotate('', xy=(1.39, -0.81), xytext=(0.41, -2.79),
-                arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=-0.18", color='#d62728', lw=1.8, ls='--'))
-    ax.text(0.86, -1.32,
-            'Quỹ đạo suy thoái HTC1\n(Trọng số N/n_b = 1111x)' if lang == 'vi' else 'App.1 Collapse Trajectory\n(Unbounded N/n_b = 1111x)',
-            fontsize=9.5, fontweight='bold', color='#b00000', ha='center',
-            bbox=dict(boxstyle='round,pad=0.25', facecolor='#fff0f0', edgecolor='#d62728', alpha=0.9))
-
-    # 2. Recovery arrow (M2: Collapse Zone -> Deep inside Ideal Zone via Scale-Preserving + Log λ_u)
-    ax.annotate('', xy=(0.36, -2.94), xytext=(1.38, -0.82),
-                arrowprops=dict(arrowstyle="->", connectionstyle="arc3,rad=-0.22", color='#008080', lw=2.1))
-    ax.text(1.18, -2.56,
-            'Quỹ đạo tái cấu trúc HTC2\n(Bảo toàn thang đo + λ_u logarit)' if lang == 'vi' else 'App.2 Recovery Trajectory\n(Scale-Preserving + Log λ_u)',
-            fontsize=9.5, fontweight='bold', color='#005a5a', ha='center',
-            bbox=dict(boxstyle='round,pad=0.25', facecolor='#e6fffa', edgecolor='#008080', alpha=0.92))
-
-    for name, (align, unif, col, mark, sz) in points.items():
-        ax.scatter(align, unif, color=col, marker=mark, s=sz, edgecolor='black', linewidth=1.1, zorder=6)
-
-    # Clean, non-overlapping label placements
-    ax.annotate(('HTC1: BIPN-InvWeight (Tmall)\n[Sụp đổ chiều biểu diễn]'
-                 if lang == 'vi' else
-                 'App.1: BIPN-InvWeight (Tmall)\n[Representation Collapse]'),
-                xy=(1.42, -0.75), xytext=(1.02, -0.62),
-                fontsize=10, fontweight='bold', color='#d62728',
-                arrowprops=dict(facecolor='#d62728', shrink=0.08, width=1.4, headwidth=5))
-
-    ax.text(0.41, -2.83, 'BIPN Tái lập (Tmall)' if lang == 'vi' else 'Replicated BIPN (Tmall)',
-            fontsize=10, fontweight='bold', color='#1f77b4')
-
-    ax.annotate(('HTC2: BIPN-Weighted & Learned (Tmall)\n[Tối ưu Alignment & Uniformity]'
-                 if lang == 'vi' else
-                 'App.2: BIPN-Weighted & Learned (Tmall)\n[Optimal Alignment & Uniformity]'),
-                xy=(0.33, -2.99), xytext=(0.43, -3.19),
-                fontsize=9.8, fontweight='bold', color='#006666',
-                arrowprops=dict(facecolor='#008080', shrink=0.06, width=1.2, headwidth=4.5))
-
-    ax.text(0.51, -2.47, 'HTC1: InvWeight (Retailrocket)' if lang == 'vi' else 'App.1: InvWeight (Retailrocket)',
-            fontsize=9.8, fontweight='bold', color='#d95f02')
-
-    ax.text(0.48, -2.65, 'BIPN Cơ sở (Retailrocket)' if lang == 'vi' else 'Baseline BIPN (Retailrocket)',
-            fontsize=9.8, fontweight='bold', color='#2ca02c')
-
-    ax.text(0.94, -1.78, 'LightGCN-Base (Tmall)', fontsize=9.8, fontweight='bold', color='#555555')
-
-    ax.set_xlabel('Mất mát Tính Thẳng hàng (Alignment Loss - Càng nhỏ càng tốt)' if lang == 'vi' else 'Alignment Loss (Lower is Better - Pulls Positives Close)',
-                  fontsize=11.5, fontweight='bold')
-    ax.set_ylabel('Mất mát Tính Đồng đều (Uniformity Loss - Càng âm càng tốt)' if lang == 'vi' else 'Uniformity Loss (More Negative is Better - Preserves Entropy)',
-                  fontsize=11.5, fontweight='bold')
-
-    title = ('Không gian pha hình học biểu diễn: Sự sụp đổ ở Hướng tiếp cận 1 và Phục hồi ở Hướng tiếp cận 2'
-             if lang == 'vi' else
-             'Geometric Representation Phase Space: Approach 1 Collapse vs. Approach 2 Recovery')
-    ax.set_title(title, fontsize=12.2, fontweight='bold', pad=12)
-    ax.set_xlim(0.2, 1.6)
-    ax.set_ylim(-3.25, -0.4)
-    ax.tick_params(axis='both', labelsize=10.5)
-    ax.grid(True, linestyle=':', alpha=0.5)
-    ax.legend(loc='upper left', frameon=True, fontsize=10.2)
-    plt.tight_layout()
-
-    save_current_figure(f'fig_adv3_alignment_uniformity_{lang}')
 
 # ==============================================================================
 # ADVANCED FIGURE 4: 6-DIMENSIONAL CAPABILITY RADAR SYNERGY (M1 + M2)
@@ -356,9 +205,7 @@ if __name__ == '__main__':
 
     for lang in ['vi', 'en']:
         print(f"\n--> Rendering Advanced figures for language: [{lang.upper()}]...")
-        plot_graph_connectivity(lang=lang)
         plot_user_stratification(lang=lang)
-        plot_alignment_uniformity(lang=lang)
         plot_radar_synergy(lang=lang)
         print(f"    Done 4 advanced figures for [{lang.upper()}].")
 

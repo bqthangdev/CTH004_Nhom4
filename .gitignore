@@ -19,3 +19,7 @@ data/*
 
 backups/**/*.pt
 backups/**/*.pth
+
+slide_bao_cao/
+significance/results/
+paper/overleaf.txt

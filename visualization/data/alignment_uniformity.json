@@ -1,0 +1,100 @@
+[
+  {
+    "dataset": "tmall",
+    "label": "BIPN tái lập (official-bipn, Ep 33)",
+    "align": 1.1796948909759521,
+    "uniform_user": -3.798027753829956,
+    "uniform_item": -3.688683032989502
+  },
+  {
+    "dataset": "tmall",
+    "label": "BIPN-Aligned (official-bipn, Ep 47)",
+    "align": 1.1794949769973755,
+    "uniform_user": -3.7954561710357666,
+    "uniform_item": -3.6964519023895264
+  },
+  {
+    "dataset": "tmall",
+    "label": "LightGCN-Base",
+    "align": 1.1906861066818237,
+    "uniform_user": -3.4230122566223145,
+    "uniform_item": -3.834089517593384
+  },
+  {
+    "dataset": "tmall",
+    "label": "BIPN-InvWeight (Hướng 1)",
+    "align": 1.1926995515823364,
+    "uniform_user": -1.1161929368972778,
+    "uniform_item": -1.1926676034927368
+  },
+  {
+    "dataset": "tmall",
+    "label": "LightGCN-Aligned",
+    "align": 0.7197573184967041,
+    "uniform_user": -3.8663790225982666,
+    "uniform_item": -3.8703999519348145
+  },
+  {
+    "dataset": "tmall",
+    "label": "BIPN-Weighted (Hướng 2)",
+    "align": 1.1799163818359375,
+    "uniform_user": -3.7906360626220703,
+    "uniform_item": -3.684553861618042
+  },
+  {
+    "dataset": "tmall",
+    "label": "BIPN-Learned (Hướng 2)",
+    "align": 1.1764001846313477,
+    "uniform_user": -3.7903380393981934,
+    "uniform_item": -3.67992901802063
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "LightGCN-Base",
+    "align": 1.4898051023483276,
+    "uniform_user": -3.8719992637634277,
+    "uniform_item": -3.8735313415527344
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "BIPN-Base (Hướng 1)",
+    "align": 0.4985450208187103,
+    "uniform_user": -2.4937119483947754,
+    "uniform_item": -2.166567802429199
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "BIPN-InvWeight (Hướng 1)",
+    "align": 0.5025299787521362,
+    "uniform_user": -2.4586164951324463,
+    "uniform_item": -2.2993545532226562
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "LightGCN-Aligned",
+    "align": 0.21474337577819824,
+    "uniform_user": -3.8694727420806885,
+    "uniform_item": -3.7832064628601074
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "BIPN-Aligned",
+    "align": 1.0739704370498657,
+    "uniform_user": -3.8422958850860596,
+    "uniform_item": -3.694572687149048
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "BIPN-Weighted (Hướng 2)",
+    "align": 1.1061537265777588,
+    "uniform_user": -3.84708833694458,
+    "uniform_item": -3.7008683681488037
+  },
+  {
+    "dataset": "retailrocket",
+    "label": "BIPN-Learned (Hướng 2)",
+    "align": 1.0821583271026611,
+    "uniform_user": -3.8441503047943115,
+    "uniform_item": -3.694845676422119
+  }
+]

@@ -15,6 +15,14 @@
 \usepackage{booktabs}
 \usepackage{url}
 \usepackage{float}
+% Cho phép xếp nhiều hình/bảng trên cùng trang với chữ, tránh để trống cuối trang.
+\renewcommand{\topfraction}{0.9}
+\renewcommand{\bottomfraction}{0.8}
+\renewcommand{\textfraction}{0.1}
+\renewcommand{\floatpagefraction}{0.8}
+\setcounter{topnumber}{3}
+\setcounter{bottomnumber}{2}
+\setcounter{totalnumber}{4}
 
 \begin{document}
 
@@ -31,22 +39,22 @@
 \maketitle
 
 \begin{abstract}
-Hành vi mua hàng trên các nền tảng thương mại điện tử là tín hiệu mục tiêu then chốt nhưng thường chịu ảnh hưởng nặng nề bởi hiện tượng thưa thớt dữ liệu khi chỉ chiếm một tỷ trọng rất nhỏ trong tổng lượng tương tác, dẫn tới sự suy giảm hiệu năng của các hệ thống gợi ý đơn hành vi. Nhằm giải quyết điểm nghẽn này, mô hình BIPN tích hợp đồ thị hai phía toàn cục và mạng nơ-ron lọc sở thích theo ngữ cảnh để khai thác các hành vi phụ trợ phục vụ việc ước lượng xác suất mua hàng. Bài báo này trình bày nghiên cứu thực nghiệm độc lập nhằm khảo sát năng lực khái quát hóa của BIPN trên hai tập dữ liệu Tmall và Retailrocket, đặt trong thế đối chứng với mô hình đơn hành vi LightGCN, đồng thời phân tích hai hướng tiếp cận cải tiến đối với kiến trúc gốc. Hướng tiếp cận thứ nhất áp dụng trọng số entropy chéo nhị phân tỷ lệ nghịch với tần suất hành vi trên khung cơ sở chưa chuẩn hóa đồng bộ; phân tích không gian pha hình học chứng minh cách tiếp cận này gây phóng đại đạo hàm cục bộ và dẫn đến hiện tượng sụp đổ biểu diễn khi phân phối phễu tương tác bị lệch cực đoan (HR@10 giảm về 0{,}0071 trên Tmall). Nhằm khắc phục hạn chế trên cũng như cải thiện tính linh hoạt của hệ số trộn heuristic $\lambda_u = 1/|\mathcal{N}_u^{(b_K)}|$ trong công bố gốc, hướng tiếp cận thứ hai thiết lập chuẩn hóa L2 xuyên tầng kết hợp cơ chế điều hòa ý định logarit tách pha giữa huấn luyện và suy luận $\lambda_u^{\mathrm{rank}} = [1 + \log_2(|\mathcal{N}_u^{(b_K)}| + 1)]^{-1}$, đồng thời tích hợp trọng số hành vi bảo toàn thang đo (\texttt{BIPN-Weighted}) hoặc học tự thích nghi qua hàm chặn hyperbolic tangent (\texttt{BIPN-Learned}). Kết quả thực nghiệm và kiểm định thống kê cặp xác nhận hướng tiếp cận thứ hai đạt hiệu quả ổn định trên cả hai nền tảng, nâng HR@10 kiểm tra trên Tmall từ 0{,}1398 (bản tái lập chuẩn) lên 0{,}1472 ($p < 0{,}001$) và NDCG@10 từ 0{,}0736 lên 0{,}0771 ($p < 0{,}01$, vượt mức tham chiếu 0{,}1414 và 0{,}0741 của công bố gốc tại SIGIR 2024), đồng thời nâng HR@10 xác thực trên Retailrocket từ 0{,}4983 lên 0{,}5198 ($p < 0{,}01$) và đạt HR@10 kiểm tra ở mức 0{,}8599 ($p < 0{,}01$).
+Hành vi mua hàng là tín hiệu mục tiêu quan trọng trong thương mại điện tử nhưng chỉ chiếm tỷ trọng nhỏ trong tổng lượng tương tác, khiến các mô hình gợi ý chỉ dựa trên hành vi mua thiếu dữ liệu để học. Mô hình BIPN khắc phục vấn đề này bằng cách kết hợp đồ thị hai phía toàn cục và mạng lọc sở thích theo ngữ cảnh hành vi để khai thác các hành vi phụ trợ. Bài báo trình bày một nghiên cứu thực nghiệm độc lập về BIPN trên hai tập dữ liệu Tmall và Retailrocket, so sánh với mô hình đơn hành vi LightGCN và phân tích hai hướng tiếp cận cải tiến. Hướng thứ nhất gán trọng số tỷ lệ nghịch với tần suất hành vi cho hàm mất mát entropy chéo nhị phân; trên Tmall, cách làm này làm HR@10 giảm về 0{,}0071 và làm embedding người dùng co cụm. Hướng thứ hai đồng bộ khung thực nghiệm với mã nguồn gốc, sau đó thay hệ số trộn $\lambda_u = 1/|\mathcal{N}_u^{(b_K)}|$ bằng hệ số logarit $\lambda_u^{\mathrm{rank}} = [1 + \log_2(|\mathcal{N}_u^{(b_K)}| + 1)]^{-1}$ chỉ dùng khi xếp hạng, kết hợp với trọng số hành vi cố định (\texttt{BIPN-Weighted}) hoặc học được (\texttt{BIPN-Learned}). Trên Tmall, hướng thứ hai nâng HR@10 kiểm tra từ 0{,}1398 lên 0{,}1472 ($p < 0{,}001$) và NDCG@10 từ 0{,}0736 lên 0{,}0771 ($p < 0{,}01$), cao hơn mức công bố gốc (0{,}1414 và 0{,}0741); mức tăng chủ yếu đến từ hệ số $\lambda_u^{\mathrm{rank}}$. Trên Retailrocket, HR@10 xác thực tăng từ 0{,}4983 lên 0{,}5198 ($p < 0{,}01$), còn HR@10 kiểm tra chỉ tăng nhẹ từ 0{,}8571 lên 0{,}8599.
 \keywords{Gợi ý đa hành vi \and Mạng nơ-ron đồ thị \and Thưa thớt dữ liệu \and Điều hòa ý định logarit \and Mô hình BIPN \and Thương mại điện tử}
 \end{abstract}
 
 \section{Giới thiệu}
 \label{sec:intro}
 
-Hệ thống gợi ý giữ vai trò quan trọng trong việc cá nhân hóa thông tin và thúc đẩy chuyển đổi giao dịch trên các nền tảng thương mại điện tử hiện đại~\cite{koren2009matrix,wu2022graph}. Trong quá trình tương tác thực tế, người tiêu dùng thường trải qua một chuỗi hành vi liên tiếp bao gồm duyệt xem sản phẩm, lưu vào danh sách yêu thích, thêm vào giỏ hàng và thanh toán giao dịch~\cite{gao2021neural,xia2021multiplex}. Tuy nhiên, hành vi mua hàng luôn là sự kiện có tần suất xuất hiện thấp nhất trong toàn bộ phễu chuyển đổi. Sự bất đối xứng về tần suất này tạo ra độ thưa ma trận vượt mức 99{,}6\%, khiến các thuật toán lọc cộng tác truyền thống và các mô hình tích chập đồ thị đơn hành vi như LightGCN~\cite{he2020lightgcn} bị phân mảnh cấu trúc liên kết topo và suy giảm chất lượng biểu diễn nhúng.
+Hệ thống gợi ý giữ vai trò quan trọng trong việc cá nhân hóa thông tin và thúc đẩy chuyển đổi giao dịch trên các nền tảng thương mại điện tử hiện đại~\cite{koren2009matrix,wu2022graph}. Trong quá trình tương tác thực tế, người tiêu dùng thường trải qua một chuỗi hành vi liên tiếp bao gồm duyệt xem sản phẩm, lưu vào danh sách yêu thích, thêm vào giỏ hàng và thanh toán giao dịch~\cite{gao2021neural,xia2021multiplex}. Tuy nhiên, hành vi mua hàng chỉ chiếm một phần nhỏ trong tổng số tương tác, khiến ma trận tương tác mua có độ thưa trên 99{,}9\%. Khi chỉ dựa vào hành vi mua, các thuật toán lọc cộng tác truyền thống và các mô hình tích chập đồ thị đơn hành vi như LightGCN~\cite{he2020lightgcn} có rất ít tín hiệu để học, dẫn tới chất lượng biểu diễn và chất lượng gợi ý thấp.
 
 Mô hình hóa đa hành vi là hướng tiếp cận hiệu quả nhằm tận dụng nguồn tín hiệu phong phú từ các hành vi phụ trợ để bù đắp sự khan hiếm của hành vi mục tiêu~\cite{chen2021graph,jin2020mbgcn,wang2022multi}. Trong các công trình nền tảng trước đây, MBGCN~\cite{jin2020mbgcn} thiết lập cơ chế lan truyền thông điệp có trọng số học tự động trên đồ thị dị thể đa quan hệ, MBHT~\cite{yang2022mbht} khai thác cấu trúc siêu đồ thị kết hợp cơ chế tự chú ý để nắm bắt phụ thuộc đa thang đo, trong khi CRGCN~\cite{yan2023crgcn} truyền phần dư tuần tự qua chuỗi các tầng hành vi theo thứ tự phễu chuyển đổi. Mặc dù đạt được những bước tiến đáng kể, các kiến trúc trên vẫn gộp trực tiếp hoặc cộng dồn biểu diễn của hành vi phụ vào hàm dự đoán cuối cùng. Gần đây, Yan và cộng sự~\cite{yan2024bipn} chỉ ra rằng việc đưa trực tiếp tín hiệu của hành vi phụ vào điểm xếp hạng mục tiêu dễ làm phát sinh nhiễu không tương thích, từ đó đề xuất mô hình BIPN (\emph{Behavior-Contextualized Item Preference Network}). BIPN sử dụng các hành vi phụ trợ để học biểu diễn nền tảng trên đồ thị toàn cục và huấn luyện mạng lọc sở thích ba lớp, trong khi điểm xếp hạng cuối cùng chỉ kết hợp tuyến tính giữa nhánh sở thích mục tiêu và nhánh đồ thị hành vi mua thông qua hệ số điều hòa $\lambda_u = 1/|\mathcal{N}_u^{(b_K)}|$.
 
-Mặc dù mô hình BIPN đã chứng minh được hiệu năng cạnh tranh trong công bố gốc, hai vấn đề lý thuyết và thực nghiệm vẫn cần được khảo sát sâu hơn. Thứ nhất, đối với hàm mất mát phân loại đa hành vi, việc điều chỉnh mức độ đóng góp giữa hành vi xem lướt (chiếm trên 70--80\% tổng số mẫu) và các hành vi có ý định chuyển đổi cao (như thêm vào giỏ hàng, đôi khi chỉ chiếm dưới 0{,}1\% tổng số mẫu) nếu thực hiện bằng trọng số nghịch đảo tần suất tĩnh sẽ tiềm ẩn nguy cơ mất ổn định đạo hàm. Thứ hai, chính nhóm tác giả của BIPN tại Mục 4.4~\cite{yan2024bipn} đã nhận định rằng quy tắc heuristic $\lambda_u = 1/|\mathcal{N}_u^{(b_K)}|$ phân bổ trọng số chưa tối ưu: đối với người dùng chỉ có một giao dịch mua trong tập huấn luyện ($|\mathcal{N}_u^{(b_K)}| = 1$), hệ số $1 - \lambda_u = 0$ làm triệt tiêu nhánh sở thích cá nhân hóa; ngược lại, khi $|\mathcal{N}_u^{(b_K)}| \ge 2$, hàm nghịch đảo tuyến tính suy giảm quá nhanh làm suy yếu tín hiệu cộng tác từ nhánh đồ thị đích.
+Mặc dù mô hình BIPN đã chứng minh được hiệu năng cạnh tranh trong công bố gốc, hai vấn đề lý thuyết và thực nghiệm vẫn cần được khảo sát sâu hơn. Thứ nhất, đối với hàm mất mát phân loại đa hành vi, việc điều chỉnh mức độ đóng góp giữa hành vi xem lướt (chiếm trên 70--80\% tổng số mẫu) và các hành vi có ý định chuyển đổi cao (như thêm vào giỏ hàng, đôi khi chỉ chiếm dưới 0{,}1\% tổng số mẫu) nếu thực hiện bằng trọng số nghịch đảo tần suất tĩnh sẽ tiềm ẩn nguy cơ mất ổn định đạo hàm. Thứ hai, chính nhóm tác giả của BIPN tại Mục 4.4~\cite{yan2024bipn} nhận định rằng quy tắc heuristic $\lambda_u = 1/|\mathcal{N}_u^{(b_K)}|$ dẫn tới phân bổ trọng số chưa tối ưu cho nhiều người dùng, đặc biệt khi người dùng có ít tương tác. Phân tích của nhóm nghiên cứu cho thấy hai biểu hiện cụ thể: đối với người dùng chỉ có một giao dịch mua trong tập huấn luyện ($|\mathcal{N}_u^{(b_K)}| = 1$), hệ số $1 - \lambda_u = 0$ làm triệt tiêu nhánh sở thích cá nhân hóa; ngược lại, khi $|\mathcal{N}_u^{(b_K)}| \ge 2$, hàm nghịch đảo tuyến tính giảm nhanh trọng số của nhánh đồ thị đích.
 
-Nhằm làm sáng tỏ các vấn đề trên, nghiên cứu này thực hiện bốn nội dung học thuật trọng tâm: (1) tái lập độc lập mô hình BIPN trên tập dữ liệu chuẩn Tmall và tối ưu hóa kỹ thuật lưu trữ đồ thị thưa phục vụ thực thi hiệu quả trên phần cứng máy tính cá nhân; (2) mở rộng kiểm chứng năng lực khái quát hóa trên tập dữ liệu thương mại điện tử phương Tây Retailrocket~\cite{retailrocket2016} thông qua quy trình chia tách theo dòng thời gian; (3) thiết lập và đối sánh hai hướng tiếp cận cải tiến gồm \emph{Hướng tiếp cận tái cân bằng tĩnh nghịch đảo tần suất} và \emph{Hướng tiếp cận điều hòa ý định logarit tách pha kết hợp trọng số hành vi bảo toàn thang đo}; và (4) đối chứng định lượng với mô hình đơn hành vi LightGCN kết hợp phân tích topo đồ thị và hình học không gian biểu diễn.
+Nhằm làm rõ các vấn đề trên, nghiên cứu này thực hiện bốn nội dung chính: (1) tái lập độc lập mô hình BIPN trên tập dữ liệu chuẩn Tmall và tối ưu hóa kỹ thuật lưu trữ đồ thị thưa phục vụ thực thi hiệu quả trên phần cứng máy tính cá nhân; (2) mở rộng kiểm chứng năng lực khái quát hóa trên tập dữ liệu thương mại điện tử phương Tây Retailrocket~\cite{retailrocket2016} thông qua quy trình chia tách theo dòng thời gian; (3) thiết lập và đối sánh hai hướng tiếp cận cải tiến gồm \emph{Hướng tiếp cận tái cân bằng tĩnh nghịch đảo tần suất} và \emph{Hướng tiếp cận điều hòa ý định logarit tách pha kết hợp trọng số hành vi bảo toàn thang đo}; và (4) đối chứng định lượng với mô hình đơn hành vi LightGCN kết hợp phân tích topo đồ thị và hình học không gian biểu diễn.
 
-Cấu trúc các phần tiếp theo của bài báo được tổ chức như sau: Mục~\ref{sec:method} trình bày hình thức hóa bài toán, kiến trúc BIPN, hai hướng tiếp cận cải tiến và mô hình đối chứng LightGCN. Mục~\ref{sec:exp} phân tích đặc trưng dữ liệu, thiết lập thực nghiệm, động thái hội tụ, kết quả bóc tách giữa hai hướng tiếp cận và thảo luận chuyên sâu từ góc độ thẩm thấu đồ thị cùng không gian pha hình học. Cuối cùng, Mục~\ref{sec:conclusion} tổng kết các phát hiện khoa học và định hướng nghiên cứu tiếp theo.
+Cấu trúc các phần tiếp theo của bài báo được tổ chức như sau: Mục~\ref{sec:method} trình bày hình thức hóa bài toán, kiến trúc BIPN, hai hướng tiếp cận cải tiến và mô hình đối chứng LightGCN. Mục~\ref{sec:exp} phân tích đặc trưng dữ liệu, thiết lập thực nghiệm, động thái hội tụ, kết quả của hai hướng tiếp cận, cùng phần thảo luận về cấu trúc đồ thị và không gian biểu diễn. Cuối cùng, Mục~\ref{sec:conclusion} tổng kết kết quả, nêu các hạn chế và hướng nghiên cứu tiếp theo.
 
 \section{Phương pháp Nghiên cứu}
 \label{sec:method}
@@ -54,14 +62,14 @@ Cấu trúc các phần tiếp theo của bài báo được tổ chức như sa
 \subsection{Hình thức hóa Bài toán Gợi ý Đa hành vi}
 \label{sec:formulation}
 
-Không gian bài toán được định nghĩa bởi tập hợp $M$ người dùng $U = \{u_1, u_2, \dots, u_M\}$ và tập hợp $N$ món hàng $I = \{i_1, i_2, \dots, i_N\}$. Tập hợp $K$ loại hình hành vi phân biệt được ký hiệu là $B = \{b_1, b_2, \dots, b_K\}$, trong đó hành vi cuối cùng $b_K$ được chỉ định là hành vi đích mua hàng. Mỗi hành vi $b \in B$ được biểu diễn thông qua một ma trận tương tác nhị phân $Y^{(b)} \in \{0, 1\}^{M \times N}$, với phần tử $y_{ui}^{(b)} = 1$ biểu thị người dùng $u$ từng tương tác với món hàng $i$ qua hành vi $b$, và $y_{ui}^{(b)} = 0$ trong trường hợp ngược lại. Tập lân cận tương tác của người dùng $u$ dưới hành vi $b$ được ký hiệu là $\mathcal{N}_u^{(b)} = \{i \in I \mid y_{ui}^{(b)} = 1\}$ với lực lượng $N_u = |\mathcal{N}_u^{(b_K)}|$ biểu thị số lượng món hàng đã mua của người dùng $u$ trong tập huấn luyện. Mục tiêu của hệ thống là dựa trên lịch sử tương tác đa hành vi $\{Y^{(b)}\}_{b=1}^K$ để ước lượng điểm tương thích $y_{ui}$ đối với hành vi đích $b_K$, từ đó trích xuất danh sách xếp hạng Top-$N_{\mathrm{rec}}$ món hàng có xác suất chuyển đổi cao nhất.
+Gọi $U = \{u_1, u_2, \dots, u_M\}$ là tập $M$ người dùng và $I = \{i_1, i_2, \dots, i_N\}$ là tập $N$ món hàng. Tập hợp $K$ loại hình hành vi phân biệt được ký hiệu là $B = \{b_1, b_2, \dots, b_K\}$, trong đó hành vi cuối cùng $b_K$ được chỉ định là hành vi đích mua hàng. Mỗi hành vi $b \in B$ được biểu diễn thông qua một ma trận tương tác nhị phân $Y^{(b)} \in \{0, 1\}^{M \times N}$, với phần tử $y_{ui}^{(b)} = 1$ biểu thị người dùng $u$ từng tương tác với món hàng $i$ qua hành vi $b$, và $y_{ui}^{(b)} = 0$ trong trường hợp ngược lại. Tập lân cận tương tác của người dùng $u$ dưới hành vi $b$ được ký hiệu là $\mathcal{N}_u^{(b)} = \{i \in I \mid y_{ui}^{(b)} = 1\}$ với lực lượng $N_u = |\mathcal{N}_u^{(b_K)}|$ biểu thị số lượng món hàng đã mua của người dùng $u$ trong tập huấn luyện. Mục tiêu của hệ thống là dựa trên lịch sử tương tác đa hành vi $\{Y^{(b)}\}_{b=1}^K$ để ước lượng điểm tương thích $y_{ui}$ đối với hành vi đích $b_K$, từ đó trích xuất danh sách xếp hạng Top-$N_{\mathrm{rec}}$ món hàng có xác suất chuyển đổi cao nhất.
 
 \subsection{Kiến trúc Mô hình BIPN}
 \label{sec:bipn}
 
-Kiến trúc mô hình BIPN~\cite{yan2024bipn} bao gồm ba thành phần tương hỗ: đồ thị liên thông toàn cục, mạng nơ-ron lọc sở thích theo ngữ cảnh hành vi, và cơ chế kết hợp ý định điểm với ý định đồ thị lân cận.
+Theo công bố gốc~\cite{yan2024bipn}, mô hình gồm ba thành phần: tiền huấn luyện embedding trên đồ thị toàn cục, mạng lọc sở thích theo ngữ cảnh hành vi (BIPN), và mô-đun tăng cường bằng GCN trên đồ thị hành vi đích.
 
-Quá trình học biểu diễn bắt đầu bằng việc hợp nhất $K$ ma trận tương tác thành đồ thị hai phía không hướng toàn cục $\mathcal{G}_{\mathrm{all}} = (U \cup I, \mathcal{E}_{\mathrm{all}})$. Cạnh nối giữa đỉnh người dùng $u$ và đỉnh món hàng $i$ tồn tại nếu có ít nhất một hành vi $b \in B$ thỏa mãn $y_{ui}^{(b)} = 1$, tạo thành ma trận tương tác gộp $R_{\mathrm{all}} \in \{0, 1\}^{M \times N}$ và ma trận kề khối đối xứng $A_{\mathrm{all}} = \bigl[\begin{smallmatrix} 0 & R_{\mathrm{all}} \\ R_{\mathrm{all}}^\top & 0 \end{smallmatrix}\bigr] \in \{0, 1\}^{(M+N) \times (M+N)}$. Ma trận kề chuẩn hóa Laplacian được xác định bởi $\tilde{A} = D^{-1/2} A_{\mathrm{all}} D^{-1/2}$, với $D$ là ma trận đường chéo bậc đỉnh~\cite{kipf2017semi}. Bảng biểu diễn nhúng khởi tạo $E^{(0)} = [E_u^{(0)}; E_i^{(0)}] \in \mathbb{R}^{(M+N) \times d}$ với số chiều $d=64$ được lan truyền qua $L=2$ tầng tích chập LightGCN~\cite{he2020lightgcn}. Trong khung cơ sở đơn giản hóa (\texttt{BIPN-Base}), biểu diễn tổng hợp lấy tổ hợp tuyến tính suy giảm theo tầng mà chưa áp dụng chuẩn hóa đơn vị trung gian:
+Quá trình học biểu diễn bắt đầu bằng việc hợp nhất $K$ ma trận tương tác thành đồ thị hai phía không hướng toàn cục $\mathcal{G}_{\mathrm{all}} = (U \cup I, \mathcal{E}_{\mathrm{all}})$. Cạnh nối giữa đỉnh người dùng $u$ và đỉnh món hàng $i$ tồn tại nếu có ít nhất một hành vi $b \in B$ thỏa mãn $y_{ui}^{(b)} = 1$, tạo thành ma trận tương tác gộp $R_{\mathrm{all}} \in \{0, 1\}^{M \times N}$ và ma trận kề khối đối xứng $A_{\mathrm{all}} = \bigl[\begin{smallmatrix} 0 & R_{\mathrm{all}} \\ R_{\mathrm{all}}^\top & 0 \end{smallmatrix}\bigr] \in \{0, 1\}^{(M+N) \times (M+N)}$. Ma trận kề chuẩn hóa đối xứng được xác định bởi $\tilde{A} = D^{-1/2} A_{\mathrm{all}} D^{-1/2}$, với $D$ là ma trận đường chéo bậc đỉnh~\cite{kipf2017semi}. Bảng biểu diễn nhúng khởi tạo $E^{(0)} = [E_u^{(0)}; E_i^{(0)}] \in \mathbb{R}^{(M+N) \times d}$ với số chiều $d=64$ được lan truyền qua $L=2$ tầng tích chập LightGCN~\cite{he2020lightgcn}. Theo mô tả của công bố gốc, biểu diễn tổng hợp là tổ hợp tuyến tính của các tầng với hệ số $1/(l+1)$, không có bước chuẩn hóa trung gian; khung cơ sở \texttt{BIPN-Base} của nhóm được cài đặt theo mô tả này:
 \begin{equation}
 \mathbf{e}_u = \sum_{l=0}^L \frac{1}{l+1} E_u^{(l)}, \quad \mathbf{e}_i = \sum_{l=0}^L \frac{1}{l+1} E_i^{(l)}, \quad E^{(l)} = \tilde{A} E^{(l-1)}.
 \label{eq:gcn_base}
@@ -80,9 +88,9 @@ Song song với nhánh đồ thị toàn cục, một nhánh LightGCN thứ hai 
 y_{ui} = (1 - \lambda_u)\,(\mathbf{p}_u \cdot \mathbf{e}_i) + \lambda_u\,(\hat{\mathbf{e}}_u \cdot \hat{\mathbf{e}}_i),
 \label{eq:prediction}
 \end{equation}
-trong đó công bố gốc xác lập hệ số điều hòa theo quy tắc nghịch đảo tuyến tính: $\lambda_u = 1 / N_u$ khi $N_u > 0$, và $\lambda_u = 1$ khi $N_u = 0$.
+trong đó công bố gốc xác lập hệ số điều hòa theo quy tắc nghịch đảo tuyến tính $\lambda_u = 1 / N_u$. Công bố gốc không nêu trường hợp $N_u = 0$; mã nguồn gốc dùng $\lambda_u = 1/(N_u + 10^{-8})$, tương đương với việc chỉ dùng nhánh đồ thị lân cận khi $N_u = 0$, và bài báo này ký hiệu trường hợp đó là $\lambda_u = 1$.
 
-Mô hình được tối ưu hóa bằng hàm mục tiêu đa nhiệm kết hợp mất mát entropy chéo nhị phân (BCE), mất mát xếp hạng tương phản Bayesian Personalized Ranking (BPR)~\cite{rendle2009bpr} và số hạng điều chuẩn trọng số $\mathcal{L}_{\mathrm{reg}}$:
+Mô hình được tối ưu hóa bằng hàm mục tiêu đa nhiệm kết hợp mất mát entropy chéo nhị phân (BCE), mất mát xếp hạng theo cặp Bayesian Personalized Ranking (BPR)~\cite{rendle2009bpr} và số hạng điều chuẩn trọng số $\mathcal{L}_{\mathrm{reg}}$:
 \begin{equation}
 \mathcal{L} = \beta \mathcal{L}_{\mathrm{bce}} + (1 - \beta)\mathcal{L}_{\mathrm{bpr}} + \gamma \mathcal{L}_{\mathrm{reg}},
 \label{eq:total_loss}
@@ -109,15 +117,15 @@ Khi đó, hàm mất mát BCE có trọng số được biểu diễn bởi:
 \begin{equation}
 \mathcal{L}_{\mathrm{wbce}} = -\frac{1}{N_{\mathrm{all}}} \sum_{b \in B} \sum_{(u, i) \in \mathcal{D}_b} w_b^{\mathrm{inv}} \left[\log \sigma(\mathbf{p}_{uib} \cdot \mathbf{e}_i) + \sum_{j \in \mathcal{S}_u^-} \log(1 - \sigma(\mathbf{p}_{ujb} \cdot \mathbf{e}_j))\right].
 \end{equation}
-Mặc dù công thức~(\ref{eq:weight_norm}) bảo toàn tổng trọng số ở mức $\sum_{b \in B} n_b w_b^{\mathrm{inv}} = N_{\mathrm{all}}$ và giữ cho tổng đóng góp lý thuyết của từng hành vi tỷ lệ thuận với $\alpha_b$, sự hiện diện của mẫu số $n_b$ gây ra hệ quả bất lợi khi phân bố dữ liệu bị lệch cực đoan: nếu $n_{\mathrm{cart}} \ll N_{\mathrm{all}}$ (như trên tập Tmall với $n_{\mathrm{cart}} / N_{\mathrm{all}} \approx 0{,}09\%$), trọng số $w_{\mathrm{cart}}^{\mathrm{inv}}$ của một mẫu đơn lẻ bị nhân lên tới $370{,}5$ lần. Khi đặt trên khung cơ sở sử dụng công thức~(\ref{eq:gcn_base}) chưa chuẩn hóa đơn vị xuyên tầng và điều chuẩn tổng bình phương $\mathcal{L}_{\mathrm{reg}} = \lVert E_u^{(0)} \rVert_F^2 + \lVert E_i^{(0)} \rVert_F^2$, các xung đạo hàm cục bộ này dẫn tới hiện tượng co cụm không gian biểu diễn được phân tích tại Mục~\ref{sec:discussion}.
+Mặc dù công thức~(\ref{eq:weight_norm}) bảo toàn tổng trọng số ở mức $\sum_{b \in B} n_b w_b^{\mathrm{inv}} = N_{\mathrm{all}}$ và giữ cho tổng đóng góp lý thuyết của từng hành vi tỷ lệ thuận với $\alpha_b$, sự hiện diện của mẫu số $n_b$ gây ra hệ quả bất lợi khi phân bố dữ liệu bị lệch cực đoan: nếu $n_{\mathrm{cart}} \ll N_{\mathrm{all}}$ (như trên tập Tmall với $n_{\mathrm{cart}} / N_{\mathrm{all}} \approx 0{,}09\%$), trọng số $w_{\mathrm{cart}}^{\mathrm{inv}}$ của một mẫu đơn lẻ bị nhân lên tới $370{,}5$ lần. Khi đặt trên khung cơ sở sử dụng công thức~(\ref{eq:gcn_base}) chưa chuẩn hóa đơn vị xuyên tầng và điều chuẩn tổng bình phương $\mathcal{L}_{\mathrm{reg}} = \lVert E_u^{(0)} \rVert_F^2 + \lVert E_i^{(0)} \rVert_F^2$, trọng số lớn như vậy có thể tạo ra các bước cập nhật đạo hàm rất lớn; hiện tượng co cụm biểu diễn quan sát được trên Tmall được phân tích tại Mục~\ref{sec:discussion}.
 
 \subsection{Hướng Tiếp cận Cải tiến Thứ hai: Điều hòa Ý định Logarit Tách pha và Trọng số Hành vi Bảo toàn Thang đo}
 \label{sec:second_approach}
 
-Nhằm khắc phục đồng bộ hiện tượng mất ổn định đạo hàm của hướng tiếp cận thứ nhất và cải thiện quy tắc điều hòa heuristic $\lambda_u = 1/N_u$ được nêu tại Mục 4.4 công bố gốc~\cite{yan2024bipn}, hướng tiếp cận thứ hai được thiết kế gồm ba thành phần kỹ thuật gắn kết chặt chẽ.
+Nhằm tránh hiện tượng mất ổn định của hướng tiếp cận thứ nhất và cải thiện quy tắc điều hòa heuristic $\lambda_u = 1/N_u$ được nêu tại Mục 4.4 công bố gốc~\cite{yan2024bipn}, hướng tiếp cận thứ hai gồm một bước đồng bộ khung thực nghiệm với mã nguồn gốc và hai thành phần cải tiến.
 
-\paragraph{1. Chuẩn hóa biểu diễn xuyên tầng và kết nối dư nhánh đồ thị đích.}
-Nhằm bảo đảm tính bất biến về thang đo đối với quy mô tập đỉnh và mật độ cạnh của từng bộ dữ liệu (đồng bộ với kiến trúc thực thi chuẩn của mã nguồn gốc \texttt{official-bipn}), đặt $\tilde{E}^{(0)} = E^{(0)}$; tại mỗi tầng tích chập $l \in \{1, \dots, L\}$, vector biểu diễn của từng đỉnh được chuẩn hóa L2 theo hàng ($\mathrm{Norm}_2(\cdot)$) lên siêu cầu đơn vị $\mathbb{S}^{d-1}$ trước khi tổng hợp. Đồng thời, nhánh đồ thị hành vi đích được bổ sung kết nối dư (residual connection) và số hạng điều chuẩn chuẩn Frobenius được chuẩn hóa theo quy mô tập đỉnh:
+\paragraph{1. Đồng bộ khung thực nghiệm với mã nguồn gốc.}
+Bước này không phải là đóng góp mới. Khung \texttt{BIPN-Base} của nhóm, được viết lại từ mô tả trong bài báo, lệch với cài đặt của mã nguồn gốc \texttt{official-bipn} ở cách tổng hợp các tầng tích chập, ở nhánh đồ thị hành vi đích và ở số hạng điều chuẩn. Bước đồng bộ đưa khung về đúng cài đặt của mã nguồn gốc, gọi là \texttt{BIPN-Aligned}: đặt $\tilde{E}^{(0)} = E^{(0)}$; tại mỗi tầng tích chập $l \in \{1, \dots, L\}$, vector biểu diễn của từng đỉnh được chuẩn hóa L2 theo hàng ($\mathrm{Norm}_2(\cdot)$) lên siêu cầu đơn vị $\mathbb{S}^{d-1}$ trước khi tổng hợp. Đồng thời, nhánh đồ thị hành vi đích dùng kết nối dư (residual connection) như mã nguồn gốc, và số hạng điều chuẩn chuẩn Frobenius được chia theo quy mô tập đỉnh:
 \begin{align}
 \tilde{E}^{(l)} &= \mathrm{Norm}_2\big(\tilde{A} \tilde{E}^{(l-1)}\big), \quad E_{\mathrm{all}} = E^{(0)} + \sum_{l=1}^L \left(1 + \frac{1}{l}\right)\tilde{E}^{(l)}, \label{eq:gcn_aligned} \\
 \hat{E} &= E_{\mathrm{all}} + \mathrm{GCN}_{\mathrm{buy}}(E_{\mathrm{all}}), \quad \mathcal{L}_{\mathrm{reg}} = \frac{\lVert E_u^{(0)} \rVert_F}{M} + \frac{\lVert E_i^{(0)} \rVert_F}{N}, \label{eq:res_reg}
@@ -125,9 +133,9 @@ Nhằm bảo đảm tính bất biến về thang đo đối với quy mô tập
 trong đó với mọi ma trận biểu diễn $Z \in \mathbb{R}^{(M+N)\times d}$, phép toán $\mathrm{Norm}_2(Z)$ chuẩn hóa từng vector hàng $\mathbf{z}_v$ thành $\mathbf{z}_v / \lVert \mathbf{z}_v \rVert_2$.
 
 \paragraph{2. Cơ chế điều hòa ý định logarit tách pha Huấn luyện -- Suy luận.}
-Xét cấu trúc toán học của điểm dự đoán $y_{ui}$ trong phương trình~(\ref{eq:prediction}). Trong pha tối ưu hóa hàm mất mát tương phản $\mathcal{L}_{\mathrm{bpr}}$, mẫu mục tiêu dương $i \in \mathcal{N}_u^{(b_K)}$ được lấy mẫu trực tiếp từ chính tập lịch sử mua hàng $\mathcal{N}_u^{(b_K)}$ dùng để tính tổng $\mathbf{p}_u = \sum_{k \in \mathcal{N}_u^{(b_K)}} \mathbf{p}_{uk b_K}$. Do bản thân $\mathbf{p}_{uib_K}$ đã hiện diện bên trong tổng $\mathbf{p}_u$ với tỷ trọng đúng bằng $1/N_u$, số lượng món hàng ngữ cảnh độc lập thực sự với mục tiêu $i$ trong pha huấn luyện chỉ là $N_{\mathrm{ctx}}^{\mathrm{train}} = N_u - 1$. Nếu áp dụng $1 - \lambda_u^{\mathrm{train}} > 0$ tại $N_u = 1$ ($N_{\mathrm{ctx}}^{\mathrm{train}} = 0$), phép nhân vô hướng $\mathbf{p}_{uib_K} \cdot \mathbf{e}_i$ gây ra hiện tượng rò rỉ tự tương quan mục tiêu (target self-correlation leakage), khiến mạng lọc sở thích quá khớp nhanh chóng vào chính mẫu đang dự đoán. Do đó, trong pha huấn luyện BPR, hệ số điều hòa được duy trì ở mức $\lambda_u^{\mathrm{train}} = 1 / N_u$ (tức trọng số nhánh sở thích điểm là $1 - \lambda_u^{\mathrm{train}} = (N_u - 1)/N_u$, tương ứng chính xác với tỷ lệ ngữ cảnh độc lập), trong khi mạng lọc sở thích vẫn được huấn luyện đầy đủ thông qua nhánh $\mathcal{L}_{\mathrm{bce}}$.
+Xét điểm dự đoán $y_{ui}$ trong phương trình~(\ref{eq:prediction}). Trong pha tối ưu hóa hàm mất mát tương phản $\mathcal{L}_{\mathrm{bpr}}$, mẫu mục tiêu dương $i \in \mathcal{N}_u^{(b_K)}$ được lấy mẫu trực tiếp từ chính tập lịch sử mua hàng $\mathcal{N}_u^{(b_K)}$ dùng để tính tổng $\mathbf{p}_u = \sum_{k \in \mathcal{N}_u^{(b_K)}} \mathbf{p}_{uk b_K}$. Do bản thân $\mathbf{p}_{uib_K}$ đã hiện diện bên trong tổng $\mathbf{p}_u$ với tỷ trọng đúng bằng $1/N_u$, số lượng món hàng ngữ cảnh độc lập thực sự với mục tiêu $i$ trong pha huấn luyện chỉ là $N_{\mathrm{ctx}}^{\mathrm{train}} = N_u - 1$. Nếu áp dụng $1 - \lambda_u^{\mathrm{train}} > 0$ tại $N_u = 1$ ($N_{\mathrm{ctx}}^{\mathrm{train}} = 0$), phép nhân vô hướng $\mathbf{p}_{uib_K} \cdot \mathbf{e}_i$ có nguy cơ gây rò rỉ thông tin của chính mẫu mục tiêu (target self-correlation leakage), khiến mạng lọc sở thích học thuộc chính mẫu đang dự đoán. Do đó, trong pha huấn luyện BPR, hệ số điều hòa được duy trì ở mức $\lambda_u^{\mathrm{train}} = 1 / N_u$ (tức trọng số nhánh sở thích điểm là $1 - \lambda_u^{\mathrm{train}} = (N_u - 1)/N_u$, tương ứng chính xác với tỷ lệ ngữ cảnh độc lập), trong khi mạng lọc sở thích vẫn được huấn luyện đầy đủ thông qua nhánh $\mathcal{L}_{\mathrm{bce}}$.
 
-Ngược lại, trong pha suy luận và xếp hạng trên tập xác thực hoặc tập kiểm tra, mọi món hàng ứng viên $i \notin \mathcal{N}_u^{(b_K)}$ đều nằm ngoài tập lịch sử huấn luyện, nên toàn bộ $N_u$ món hàng đã mua đều đóng vai trò ngữ cảnh hợp lệ ($N_{\mathrm{ctx}}^{\mathrm{rank}} = N_u$) và không xuất hiện tự tương quan. Nhằm khai thác nhánh sở thích cá nhân hóa cho cả nhóm người dùng mới có một giao dịch ($N_u = 1$) đồng thời duy trì tốc độ suy giảm chậm cho nhóm người dùng có nhiều giao dịch ($N_u \ge 2$), hệ số điều hòa suy luận được xác lập theo hàm logarit cơ số 2:
+Ngược lại, trong pha suy luận và xếp hạng trên tập xác thực hoặc tập kiểm tra, mọi món hàng ứng viên $i \notin \mathcal{N}_u^{(b_K)}$ đều nằm ngoài tập lịch sử huấn luyện, nên toàn bộ $N_u$ món hàng đã mua đều đóng vai trò ngữ cảnh hợp lệ ($N_{\mathrm{ctx}}^{\mathrm{rank}} = N_u$) và không xuất hiện tự tương quan. Nhằm sử dụng nhánh sở thích cá nhân hóa cho cả người dùng chỉ có một giao dịch ($N_u = 1$), đồng thời giảm $\lambda_u$ chậm hơn cho người dùng có nhiều giao dịch ($N_u \ge 2$), hệ số điều hòa suy luận được xác lập theo hàm logarit cơ số 2:
 \begin{equation}
 \lambda_u^{\mathrm{rank}} = \begin{cases}
 1, & \text{nếu } N_u = 0, \\
@@ -135,28 +143,25 @@ Ngược lại, trong pha suy luận và xếp hạng trên tập xác thực ho
 \end{cases}
 \label{eq:log_lambda}
 \end{equation}
-Theo phương trình~(\ref{eq:log_lambda}), khi $N_u = 1$, hệ số đạt $\lambda_u^{\mathrm{rank}} = 0{,}50$ (thay vì $1{,}00$ như quy tắc gốc), cho phép kết hợp cân bằng giữa nhánh sở thích mục tiêu và nhánh đồ thị lân cận; khi $N_u = 4$ và $N_u = 8$, hệ số lần lượt giữ mức $0{,}30$ và $0{,}24$ (cao hơn mức $0{,}25$ và $0{,}125$ của hàm $1/N_u$), bảo toàn đóng góp của nhánh đồ thị cộng tác theo đúng định hướng tại Mục 4.4 của công bố gốc~\cite{yan2024bipn}.
+Theo phương trình~(\ref{eq:log_lambda}), khi $N_u = 1$, hệ số đạt $\lambda_u^{\mathrm{rank}} = 0{,}50$ (thay vì $1{,}00$ như quy tắc gốc), cho phép kết hợp cân bằng giữa nhánh sở thích mục tiêu và nhánh đồ thị lân cận; khi $N_u = 4$ và $N_u = 8$, hệ số lần lượt giữ mức $0{,}30$ và $0{,}24$ (cao hơn mức $0{,}25$ và $0{,}125$ của hàm $1/N_u$), giữ lại một phần đóng góp của nhánh đồ thị cộng tác. Đây là một lựa chọn cụ thể của nhóm nghiên cứu cho hướng mà công bố gốc nêu ở phần kết luận, là xây dựng chiến lược phân bổ trọng số tốt hơn cho mô-đun tăng cường đồ thị~\cite{yan2024bipn}.
 
 \paragraph{3. Trọng số hành vi bảo toàn thang đo và học tự thích nghi có miền chặn.}
-Nhằm loại bỏ sự phụ thuộc vào mẫu số tần suất $n_b$ gây phóng đại đạo hàm trong phương trình~(\ref{eq:weight_norm}), hai biến thể trọng số hành vi ổn định được thiết lập trên tập các hành vi hoạt động $B_{\mathrm{act}} = \{b \in B \mid n_b > 0\}$:
-\begin{itemize}
-\item \textbf{Biến thể chuẩn hóa trung bình (\texttt{BIPN-Weighted}):} Thiết lập hệ số ưu tiên nhẹ $\alpha_b = \alpha_0$ ($\alpha_0 = 1{,}02$) cho hành vi giỏ hàng và hành vi đích, $\alpha_b = 1{,}00$ cho các hành vi còn lại, và chuẩn hóa bảo toàn trung bình đơn vị:
+Nhằm loại bỏ sự phụ thuộc vào mẫu số tần suất $n_b$ gây phóng đại đạo hàm trong phương trình~(\ref{eq:weight_norm}), hai biến thể trọng số hành vi được xây dựng trên tập các hành vi hoạt động $B_{\mathrm{act}} = \{b \in B \mid n_b > 0\}$. Biến thể thứ nhất, \texttt{BIPN-Weighted}, gán hệ số ưu tiên nhẹ $\alpha_b = \alpha_0 = 1{,}02$ cho hành vi giỏ hàng và hành vi đích, $\alpha_b = 1{,}00$ cho các hành vi còn lại, rồi chuẩn hóa sao cho trung bình các trọng số bằng 1:
 \begin{equation}
 w_b^{\mathrm{norm}} = \frac{|B_{\mathrm{act}}| \cdot \alpha_b}{\sum_{k \in B_{\mathrm{act}}} \alpha_k}, \quad \frac{1}{|B_{\mathrm{act}}|} \sum_{b \in B_{\mathrm{act}}} w_b^{\mathrm{norm}} = 1.
 \label{eq:w_norm2}
 \end{equation}
-\item \textbf{Biến thể học tự thích nghi có miền chặn (\texttt{BIPN-Learned}):} Kế thừa ý tưởng học trọng số hành vi của MBGCN~\cite{jin2020mbgcn}, mỗi hành vi được gán một tham số khả vi $\theta_b \in \mathbb{R}$ khởi tạo tại $0$, điều biến xung quanh phân phối tiên nghiệm $\alpha_b$ thông qua hàm chặn hyperbolic tangent:
+Biến thể thứ hai, \texttt{BIPN-Learned}, kế thừa ý tưởng học trọng số hành vi của MBGCN~\cite{jin2020mbgcn}: mỗi hành vi được gán một tham số khả vi $\theta_b \in \mathbb{R}$ khởi tạo bằng $0$, dùng để điều chỉnh trọng số quanh giá trị tiên nghiệm $\alpha_b$ thông qua hàm $\tanh$:
 \begin{equation}
 w_b^{\mathrm{learn}} = |B_{\mathrm{act}}| \cdot \frac{\exp\big(\ln \alpha_b + \delta \tanh(\theta_b)\big)}{\sum_{k \in B_{\mathrm{act}}} \exp\big(\ln \alpha_k + \delta \tanh(\theta_k)\big)},
 \label{eq:w_learned}
 \end{equation}
-kèm theo số hạng điều chuẩn $\lambda_\theta \lVert \boldsymbol{\theta} \rVert_2^2 / |B|$ ($\delta = 0{,}02, \lambda_\theta = 0{,}01$) trong hàm mất mát BCE. Do $\tanh(\theta_b) \in (-1, 1)$, hệ số điều biến luôn nằm trong miền chặn giải tích $[\alpha_b e^{-\delta}, \alpha_b e^{\delta}]$, cho phép trọng số $w_b^{\mathrm{learn}}$ tự tinh chỉnh theo dữ liệu đồng thời ngăn ngừa hiện tượng suy biến trọng số về $0$ hoặc phóng đại đạo hàm cục bộ khi phân bố tần suất hành vi mất cân bằng.
-\end{itemize}
+kèm theo số hạng điều chuẩn $\lambda_\theta \lVert \boldsymbol{\theta} \rVert_2^2 / |B|$ ($\delta = 0{,}02, \lambda_\theta = 0{,}01$) trong hàm mất mát BCE. Do $\tanh(\theta_b) \in (-1, 1)$, hệ số điều chỉnh luôn nằm trong khoảng $[\alpha_b e^{-\delta}, \alpha_b e^{\delta}]$; nhờ đó trọng số có thể thay đổi theo dữ liệu nhưng không tiến về $0$ và không tăng đột biến khi phân bố tần suất hành vi mất cân bằng.
 
 \subsection{Mô hình Đối chứng LightGCN Đơn hành vi}
 \label{sec:lightgcn}
 
-Mô hình đối chứng LightGCN~\cite{he2020lightgcn} trên riêng hành vi đích được triển khai nhằm lượng hóa chính xác giá trị gia tăng mà thông tin đa hành vi mang lại. Mô hình đối chứng chỉ khởi tạo đồ thị tương tác hai phía trên hành vi mua hàng $\mathcal{G}_{\mathrm{buy}}$ và tối ưu hóa hàm mục tiêu BPR kết hợp điều chuẩn trọng số L2. Nhằm bảo đảm tính công bằng trong việc so sánh đối chứng, LightGCN được khảo sát tương ứng trên cả cấu hình cơ sở chưa chuẩn hóa (\texttt{LightGCN-Base}) và cấu hình chuẩn hóa đồng bộ (\texttt{LightGCN-Aligned}) với cùng số chiều nhúng ($d=64$), cùng số tầng lan truyền ($L=2$), kích thước batch (1024), tốc độ học ($10^{-4}$) và hạt giống ngẫu nhiên cố định (2021).
+Mô hình đối chứng LightGCN~\cite{he2020lightgcn} trên riêng hành vi đích được triển khai nhằm đánh giá giá trị gia tăng mà thông tin đa hành vi mang lại. Mô hình đối chứng chỉ khởi tạo đồ thị tương tác hai phía trên hành vi mua hàng $\mathcal{G}_{\mathrm{buy}}$ và tối ưu hóa hàm mục tiêu BPR kết hợp điều chuẩn trọng số L2. Nhằm bảo đảm tính công bằng trong việc so sánh đối chứng, LightGCN được khảo sát tương ứng trên cả cấu hình cơ sở chưa chuẩn hóa (\texttt{LightGCN-Base}) và cấu hình chuẩn hóa đồng bộ (\texttt{LightGCN-Aligned}) với cùng số chiều nhúng ($d=64$), cùng số tầng lan truyền ($L=2$), kích thước batch (1024), tốc độ học ($10^{-4}$) và hạt giống ngẫu nhiên cố định (2021).
 
 \section{Thực nghiệm và Đánh giá}
 \label{sec:exp}
@@ -166,173 +171,187 @@ Mô hình đối chứng LightGCN~\cite{he2020lightgcn} trên riêng hành vi đ
 
 Nghiên cứu sử dụng hai tập dữ liệu thương mại điện tử với quy mô tương tác và đặc trưng phân bố phễu hành vi khác biệt. Tập dữ liệu thứ nhất là Tmall, bộ dữ liệu chuẩn được công bố kèm theo mô hình gốc BIPN~\cite{yan2024bipn}, đại diện cho nền tảng thương mại điện tử tổng hợp quy mô lớn tại thị trường châu Á. Tập dữ liệu thứ hai là Retailrocket, được thu thập từ nền tảng bán lẻ trực tuyến phương Tây do công ty Retailrocket công bố công khai~\cite{retailrocket2016}.
 
-Đối với tập dữ liệu Retailrocket, quy trình tiền xử lý được thực hiện nhằm lọc giữ các người dùng có phát sinh giao dịch mua hàng và ánh xạ các sự kiện tương ứng thành ba hành vi \texttt{view}, \texttt{cart} và \texttt{buy}. Nhằm ngăn ngừa hiện tượng rò rỉ dữ liệu tương lai (data leakage) trong đánh giá xếp hạng, phương pháp phân chia theo dòng thời gian được áp dụng nghiêm ngặt: giao dịch mua hàng cuối cùng theo thời gian của từng người dùng được trích xuất vào tập kiểm tra; giao dịch mua áp chót được đưa vào tập xác thực đối với những người dùng có từ ba lần mua trở lên; và toàn bộ các tương tác xem hoặc thêm vào giỏ hàng chỉ được giữ lại trong tập huấn luyện nếu thời điểm phát sinh diễn ra trước giao dịch mua bị tách ra sớm nhất của người dùng đó. Bảng~\ref{tab:data} tổng hợp các thông số thống kê định lượng của hai tập dữ liệu sau quy trình tiền xử lý.
+Đối với tập dữ liệu Retailrocket, quy trình tiền xử lý được thực hiện nhằm lọc giữ các người dùng có phát sinh giao dịch mua hàng và ánh xạ các sự kiện tương ứng thành ba hành vi \texttt{view}, \texttt{cart} và \texttt{buy}. Nhằm ngăn ngừa hiện tượng rò rỉ dữ liệu tương lai (data leakage) trong đánh giá xếp hạng, dữ liệu được phân chia theo thời gian: giao dịch mua hàng cuối cùng theo thời gian của từng người dùng được trích xuất vào tập kiểm tra; giao dịch mua áp chót được đưa vào tập xác thực đối với những người dùng có từ ba lần mua trở lên; và toàn bộ các tương tác xem hoặc thêm vào giỏ hàng chỉ được giữ lại trong tập huấn luyện nếu thời điểm phát sinh diễn ra trước giao dịch mua bị tách ra sớm nhất của người dùng đó. Bảng~\ref{tab:data} tổng hợp các thông số thống kê định lượng của hai tập dữ liệu sau quy trình tiền xử lý.
 
-\begin{table}[H]
+\begin{table}[!htbp]
 \caption{Thống kê định lượng hai bộ dữ liệu thực nghiệm sau tiền xử lý.}
 \label{tab:data}
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tabular}{lrr}
 \toprule
 \textbf{Chỉ số Thống kê} & \textbf{Tmall (Tập chuẩn)} & \textbf{Retailrocket (Tập mới)} \\
 \midrule
 Số lượng người dùng ($M = |U|$) & 41.738 & 11.719 \\
 Số lượng món hàng ($N = |I|$) & 11.953 & 31.839 \\
-Hành vi xem (\texttt{click} / \texttt{view}) & 1.813.498 lượt (81{,}75\%) & 88.304 lượt (73{,}78\%) \\
-Hành vi lưu trữ (\texttt{collect}) & 221.514 lượt (9{,}99\%) & --- \\
-Hành vi giỏ hàng (\texttt{cart}) & 1.996 lượt (0{,}09\%) & 22.716 lượt (18{,}98\%) \\
-Hành vi đích (\texttt{buy}) & 181.428 lượt (8{,}18\%) & 8.666 lượt (7{,}24\%) \\
+Xem (\texttt{click}/\texttt{view}) & 1.813.498 lượt (81{,}75\%) & 88.304 lượt (73{,}78\%) \\
+Lưu yêu thích (\texttt{collect}) & 221.514 lượt (9{,}99\%) & --- \\
+Giỏ hàng (\texttt{cart}) & 1.996 lượt (0{,}09\%) & 22.716 lượt (18{,}98\%) \\
+Mua -- hành vi đích (\texttt{buy}) & 181.428 lượt (8{,}18\%) & 8.666 lượt (7{,}24\%) \\
 \midrule
-\textbf{Tổng mẫu tương tác Huấn luyện ($N_{\mathrm{all}}$)} & \textbf{2.218.436 lượt} & \textbf{119.686 lượt} \\
-Số mẫu tương tác Xác thực (Validation) & 74.158 lượt & 885 lượt \\
-Số mẫu tương tác Kiểm tra (Test) & 31.572 lượt & 11.719 lượt \\
+\textbf{Tổng tương tác huấn luyện ($N_{\mathrm{all}}$)} & \textbf{2.218.436 lượt} & \textbf{119.686 lượt} \\
+Tương tác xác thực (Validation) & 74.158 lượt & 885 lượt \\
+Tương tác kiểm tra (Test) & 31.572 lượt & 11.719 lượt \\
 \midrule
-Mật độ tương tác mua trung bình & 4{,}75 lượt mua/user & 0{,}74 lượt mua/user \\
-Độ thưa thớt hành vi mua (Sparsity) & 99{,}64\% & 99{,}98\% \\
+Số lượt mua trung bình mỗi người & 4{,}35 & 0{,}74 \\
+Độ thưa hành vi mua & 99{,}96\% & 99{,}98\% \\
 Tỷ lệ Xem / Giỏ hàng & 908 : 1 & 3{,}89 : 1 \\
 \bottomrule
-\end{tabular}
+\end{tabular}%
+}
 \end{table}
 
-Dữ liệu thống kê trong Bảng~\ref{tab:data} chỉ ra sự tương phản rõ rệt về cấu trúc phân phối giữa hai nền tảng. Cụ thể, tập Tmall ghi nhận 1.813.498 lượt tương tác xem trong khi hành vi giỏ hàng chỉ có 1.996 lượt, tạo ra tỷ lệ chênh lệch lên tới 908:1. Ngược lại, tập Retailrocket thể hiện tỷ lệ xem so với giỏ hàng cân bằng hơn ở mức 3{,}89:1, song mật độ giao dịch mua huấn luyện lại rất thấp khi 11.719 người dùng chỉ tạo ra 8.666 lượt mua trong tập huấn luyện (bình quân 0{,}74 lượt mua/người, do có tới 68{,}4\% người dùng chỉ phát sinh duy nhất một giao dịch mua và giao dịch này đã được tách vào tập kiểm tra), đẩy độ thưa ma trận hành vi đích lên tới 99{,}98\%. Hình~\ref{fig:distribution} minh họa tỷ lệ tương đối giữa các loại hành vi người dùng trên hai bộ dữ liệu thực nghiệm.
+Dữ liệu thống kê trong Bảng~\ref{tab:data} chỉ ra sự tương phản rõ rệt về cấu trúc phân phối giữa hai nền tảng. Cụ thể, tập Tmall ghi nhận 1.813.498 lượt tương tác xem trong khi hành vi giỏ hàng chỉ có 1.996 lượt, tạo ra tỷ lệ chênh lệch lên tới 908:1. Ngược lại, tập Retailrocket thể hiện tỷ lệ xem so với giỏ hàng cân bằng hơn ở mức 3{,}89:1, song mật độ giao dịch mua huấn luyện lại rất thấp khi 11.719 người dùng chỉ tạo ra 8.666 lượt mua trong tập huấn luyện (bình quân 0{,}74 lượt mua/người, do có tới 81{,}4\% người dùng chỉ phát sinh duy nhất một giao dịch mua và giao dịch này đã được tách vào tập kiểm tra), đẩy độ thưa ma trận hành vi đích lên tới 99{,}98\%. Hình~\ref{fig:distribution} minh họa tỷ lệ tương đối giữa các loại hành vi người dùng trên hai bộ dữ liệu thực nghiệm.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_behavior_distribution_vi}
 \caption{So sánh cấu trúc phân bố phễu hành vi người dùng trên Tmall và Retailrocket.}
 \label{fig:distribution}
 \end{figure}
 
-Phân bố phễu tương tác trên Hình~\ref{fig:distribution} phản ánh đặc trưng hành vi tiêu dùng khác biệt giữa hai thị trường. Trên nền tảng Tmall, tương tác duyệt xem sản phẩm không chủ đích chiếm tỷ trọng áp đảo (81{,}75\%), theo sau là hành vi lưu vào danh sách yêu thích (9{,}99\%), và người dùng thường đưa ra quyết định mua hàng trực tiếp mà ít thông qua bước lưu giỏ hàng (chỉ chiếm 0{,}09\%). Trái lại, nền tảng Retailrocket vận hành theo mô hình giỏ hàng trực tuyến truyền thống khi hành vi đưa vào giỏ chiếm tới 18{,}98\% tổng lượng tương tác, tạo điều kiện thuận lợi để kiểm chứng mức độ thích ứng của các hướng tiếp cận trước các dạng phân bố hành vi khác nhau.
+Hình~\ref{fig:distribution} cho thấy phân bố hành vi khác biệt giữa hai bộ dữ liệu. Trên Tmall, tương tác xem chiếm đa số (81{,}75\%), tiếp theo là hành vi lưu vào danh sách yêu thích (9{,}99\%), trong khi hành vi giỏ hàng rất hiếm (0{,}09\%). Trên Retailrocket, hành vi giỏ hàng chiếm tới 18{,}98\% tổng lượng tương tác. Sự khác biệt này cho phép kiểm tra các hướng tiếp cận trên hai dạng phân bố hành vi khác nhau.
 
 \subsection{Thiết lập Môi trường Thực nghiệm và Tối ưu hóa Hệ thống}
 \label{sec:setup}
 
 Hệ thống thực nghiệm được triển khai trên cấu hình phần cứng trang bị vi xử lý Intel Core Ultra 9 185H, bộ nhớ RAM 32 GB LPDDR5x, và card đồ họa NVIDIA GeForce RTX 4050 Laptop GPU (6 GB VRAM) vận hành trên môi trường PyTorch 2.14.1 (nền tảng CUDA 13.0). Nhằm đáp ứng giới hạn bộ nhớ phần cứng cá nhân mà không làm thay đổi kết quả tính toán lý thuyết, ma trận kề thưa của đồ thị được lưu đệm cố định trên VRAM ngay từ bước khởi tạo; đồng thời, thuật toán lấy mẫu âm được vector hóa thông qua ma trận đánh dấu nhị phân kết hợp cấu trúc hàng đợi nén CSR cho lịch sử giao dịch đích và phép trích xuất Top-$N_{\mathrm{rec}}$ trực tiếp trên GPU. Chuỗi tối ưu hóa kỹ thuật này giúp rút ngắn thời gian huấn luyện mỗi epoch trên tập Tmall từ 16{,}5 phút xuống còn 6{,}2 phút đối với mã nguồn gốc và giảm xuống 3{,}8 phút đối với khung thực nghiệm vector hóa.
 
-Toàn bộ các biến thể mô hình sử dụng bộ siêu tham số chuẩn theo kịch bản gốc: số chiều nhúng $d=64$, $L=2$ tầng tích chập GCN, kích thước batch 1024, tỷ lệ mẫu âm 4:1, tốc độ học $10^{-4}$ với bộ tối ưu Adam, hệ số cân bằng mất mát $\beta = 0{,}3$, hệ số điều chuẩn $\gamma = 10^{-4}$, và hạt giống ngẫu nhiên 2021. Trong quá trình huấn luyện, mô hình tốt nhất được lựa chọn dựa trên chỉ số xác thực (Validation) thông qua cơ chế dừng sớm (early stopping) với độ kiên nhẫn 5 epoch đối với bản tái lập cơ sở và Hướng tiếp cận 1, và 10 epoch đối với các mô hình chuẩn hóa đồng bộ ở Hướng tiếp cận 2. Hiệu năng xếp hạng được đánh giá qua hai thước đo chuẩn là Tỷ lệ trúng đích (Hit Rate -- HR@$N_{\mathrm{rec}}$) và Độ lợi tích lũy giảm dần chuẩn hóa (Normalized Discounted Cumulative Gain -- NDCG@$N_{\mathrm{rec}}$) tại hai ngưỡng cắt danh sách gợi ý $N_{\mathrm{rec}} \in \{10, 20\}$.
+Toàn bộ các biến thể mô hình sử dụng bộ siêu tham số chuẩn theo kịch bản gốc: số chiều nhúng $d=64$, $L=2$ tầng tích chập GCN, kích thước batch 1024, tỷ lệ mẫu âm 4:1, tốc độ học $10^{-4}$ với bộ tối ưu Adam, hệ số cân bằng mất mát $\beta = 0{,}3$, hệ số điều chuẩn $\gamma = 10^{-4}$, và hạt giống ngẫu nhiên 2021. Trong quá trình huấn luyện, mô hình tốt nhất được lựa chọn dựa trên chỉ số xác thực (Validation) thông qua cơ chế dừng sớm (early stopping) với độ kiên nhẫn 5 epoch đối với bản tái lập cơ sở, Hướng tiếp cận 1 và các mô hình Hướng tiếp cận 2 trên Retailrocket, và 10 epoch đối với các mô hình Hướng tiếp cận 2 trên Tmall (gồm cả lần chạy lại \texttt{official-bipn} dùng làm mốc \texttt{BIPN-Aligned}).
 
-\subsection{Động thái Tối ưu hóa và Động lực Hội tụ}
+Khi tính biểu diễn sở thích tích lũy $\mathbf{p}_u$, khung thực nghiệm của nhóm chỉ lấy tối đa 50 món đầu tiên trong lịch sử mua của mỗi người dùng; giới hạn này không có trong mã nguồn gốc và chỉ ảnh hưởng 5 người dùng trên Tmall và 32 người dùng trên Retailrocket. Hiệu năng xếp hạng được đánh giá qua hai thước đo chuẩn là Tỷ lệ trúng đích (Hit Rate -- HR@$N_{\mathrm{rec}}$) và Độ lợi tích lũy giảm dần chuẩn hóa (Normalized Discounted Cumulative Gain -- NDCG@$N_{\mathrm{rec}}$) tại hai ngưỡng cắt danh sách gợi ý $N_{\mathrm{rec}} \in \{10, 20\}$.
+
+\subsection{Quá trình Hội tụ}
 \label{sec:convergence}
 
-Nhằm kiểm chứng tính ổn định số học của hàm mất mát kết hợp đa mục tiêu cũng như xác định điểm bão hòa để kiểm soát hiện tượng quá khớp, tiến trình biến thiên đồng thời của hàm mất mát huấn luyện và chỉ số xếp hạng trên tập xác thực được ghi nhận xuyên suốt các chu kỳ học. Hình~\ref{fig:convergence} trực quan hóa đối sánh quỹ đạo tối ưu hóa trên tập dữ liệu Tmall giữa mô hình BIPN tái lập gốc (38 epoch, dừng sớm với độ kiên nhẫn 5 epoch sau khi đạt đỉnh tại epoch 33) và biến thể đề xuất ở Hướng tiếp cận 2 (\texttt{BIPN-Weighted}, 68 epoch, dừng sớm với độ kiên nhẫn 10 epoch sau khi đạt đỉnh tại epoch 58). Đường cong tiến triển cho thấy quá trình học diễn ra qua ba giai đoạn rõ rệt: trong 5 epoch khởi đầu, hàm mất mát giảm nhanh từ vùng 0{,}180 xuống 0{,}103 đi kèm sự gia tăng mạnh của chỉ số xác thực, phản ánh giai đoạn đồ thị toàn cục phân tách thô các cặp tương tác dương khỏi các mẫu âm ngẫu nhiên; trong giai đoạn tiếp theo, hàm mất mát hội tụ dần về vùng 0{,}064--0{,}070 cùng sự tăng trưởng ổn định của chỉ số xác thực, cho thấy mạng nơ-ron lọc sở thích đang học cách giảm thiểu nhiễu từ các tương tác xem lướt để trích xuất tín hiệu mua hàng. Trong khi bản tái lập gốc bão hòa tại epoch 33 ($\text{Valid HR@20} = 0{,}3094$), mô hình \texttt{BIPN-Weighted} ở Hướng tiếp cận 2 duy trì quỹ đạo xác thực cao hơn ngay từ epoch đầu tiên và tiếp tục hội tụ tới đỉnh tối ưu tại epoch 58 ($\text{Valid HR@20} = 0{,}3238$, $\text{Valid HR@10} = 0{,}2397$) mà không xuất hiện hiện tượng phân kỳ đạo hàm.
+Để theo dõi độ ổn định của quá trình huấn luyện và thời điểm mô hình bão hòa, hàm mất mát huấn luyện và chỉ số xếp hạng trên tập xác thực được ghi lại sau mỗi epoch. Hình~\ref{fig:convergence} so sánh quá trình huấn luyện trên Tmall giữa bản tái lập BIPN gốc (38 epoch, đạt đỉnh tại epoch 33, dừng sớm với độ kiên nhẫn 5 epoch) và biến thể \texttt{BIPN-Weighted} của Hướng tiếp cận 2 (68 epoch, đạt đỉnh tại epoch 58, dừng sớm với độ kiên nhẫn 10 epoch). Trong 5 epoch đầu, hàm mất mát giảm nhanh từ khoảng 0{,}180 xuống 0{,}103 và chỉ số xác thực tăng mạnh; sau đó hàm mất mát giảm chậm dần về khoảng 0{,}064--0{,}071 trong khi chỉ số xác thực tiếp tục tăng chậm. Bản tái lập đạt đỉnh tại epoch 33 ($\text{Valid HR@20} = 0{,}3094$). \texttt{BIPN-Weighted} có chỉ số xác thực cao hơn ngay từ epoch đầu và đạt đỉnh tại epoch 58 ($\text{Valid HR@20} = 0{,}3238$, $\text{Valid HR@10} = 0{,}2397$); hàm mất mát giảm ổn định, không có dấu hiệu phân kỳ.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_convergence_curve_vi}
-\caption{Động học hội tụ huấn luyện trên bộ dữ liệu Tmall: Đối sánh quỹ đạo mất mát huấn luyện (trục trái) và độ đo xác thực Hit@20/HR@20 (trục phải) giữa bản tái lập gốc (38 epoch) và Hướng tiếp cận 2 (68 epoch).}
+\caption{Quá trình huấn luyện trên Tmall của bản tái lập \texttt{official-bipn} (38 epoch) và \texttt{BIPN-Weighted} (68 epoch): (a) hàm mất mát huấn luyện; (b) HR@20 trên tập xác thực. Chấm tròn đánh dấu epoch tốt nhất, đường chấm dọc đánh dấu epoch dừng sớm.}
 \label{fig:convergence}
 \end{figure}
 
 \subsection{Kết quả Thực nghiệm Tổng thể và Phân tích Đối sánh Hai Hướng Tiếp cận}
 \label{sec:results}
 
-Nhằm đánh giá toàn diện năng lực của kiến trúc đa hành vi so với đơn hành vi cũng như bóc tách khách quan đóng góp của từng thành phần trong hai hướng tiếp cận cải tiến, Bảng~\ref{tab:result} tổng hợp kết quả thực nghiệm trên tập xác thực và tập kiểm tra của toàn bộ các cấu hình mô hình trên hai bộ dữ liệu Tmall và Retailrocket.
+Nhằm so sánh kiến trúc đa hành vi với đơn hành vi và đánh giá đóng góp của từng thành phần trong hai hướng tiếp cận cải tiến, Bảng~\ref{tab:result} tổng hợp kết quả thực nghiệm trên tập xác thực và tập kiểm tra của toàn bộ các cấu hình mô hình trên hai bộ dữ liệu Tmall và Retailrocket.
 
-\begin{table}[H]
-\caption{Kết quả đánh giá xếp hạng trên tập xác thực và tập kiểm tra qua các cấu hình mô hình và hai hướng tiếp cận cải tiến (mô hình được chọn tại epoch đạt đỉnh Validation; ký hiệu $^*$ và $^{**}$ lần lượt biểu thị mức ý nghĩa thống kê $p < 0{,}01$ và $p < 0{,}001$ theo kiểm định t-test cặp so với mô hình BIPN chuẩn tương ứng).}
+\begin{table}[!htbp]
+\caption{Kết quả đánh giá xếp hạng trên tập xác thực và tập kiểm tra. Hướng tiếp cận 1 dùng khung cơ sở với trọng số $N_{\mathrm{all}}/n_b$; Hướng tiếp cận 2 dùng khung đồng bộ với $\lambda_u^{\mathrm{rank}}$ logarit và trọng số hành vi. Mô hình được chọn tại epoch đạt đỉnh trên tập xác thực; ký hiệu $^*$ và $^{**}$ lần lượt biểu thị mức ý nghĩa thống kê $p < 0{,}01$ và $p < 0{,}001$ theo kiểm định t-test cặp hai phía trên từng người dùng, so với \texttt{official-bipn} (Ep 33) trên Tmall và so với BIPN-Aligned trên Retailrocket. Trên Tmall, BIPN-Aligned là lần chạy lại \texttt{official-bipn} với độ kiên nhẫn 10 epoch; LightGCN-Base và LightGCN-Aligned là mô hình đối chứng; các dòng in đậm là hai biến thể đề xuất.}
 \label{tab:result}
 \centering
+\setlength{\tabcolsep}{3.5pt}
 \resizebox{\textwidth}{!}{%
-\begin{tabular}{lllcccccc}
+\begin{tabular}{lcccccc}
 \toprule
-\textbf{Bộ dữ liệu} & \textbf{Phân nhóm Tiếp cận} & \textbf{Mô hình Thực nghiệm} & \textbf{Epoch} & \textbf{Valid HR@10} & \textbf{Test HR@10} & \textbf{Test NDCG@10} & \textbf{Test HR@20} & \textbf{Test NDCG@20} \\
+& & \textbf{Valid} & \multicolumn{4}{c}{\textbf{Test}} \\
+\cmidrule(lr){3-3} \cmidrule(lr){4-7}
+\textbf{Mô hình} & \textbf{Epoch} & \textbf{HR@10} & \textbf{HR@10} & \textbf{NDCG@10} & \textbf{HR@20} & \textbf{NDCG@20} \\
 \midrule
-\textbf{Tmall} & Tham chiếu công bố gốc & BIPN (SIGIR 2024~\cite{yan2024bipn}) & --- & --- & 0{,}1414 & 0{,}0741 & 0{,}2033 & 0{,}0898 \\
-\textbf{Tmall} & Tái lập chuẩn ($\lambda_u = 1/N_u$, pat=5) & BIPN (\texttt{official-bipn}) & Ep 33 & 0{,}2249 & 0{,}1398 & 0{,}0736 & 0{,}2000 & 0{,}0884 \\
-\cmidrule(lr){2-9}
-\textbf{Tmall} & Hướng tiếp cận 1 & LightGCN-Base (Đối chứng) & Ep 20 & 0{,}0236 & 0{,}0141 & 0{,}0070 & 0{,}0197 & 0{,}0083 \\
-\textbf{Tmall} & (Khung cơ sở, trọng số $N_{\mathrm{all}}/n_b$) & BIPN-InvLearned (Softmax $N_{\mathrm{all}}/n_b$) & Ep 1 & 0{,}0154 & 0{,}0089 & 0{,}0045 & 0{,}0132 & 0{,}0055 \\
-\textbf{Tmall} & & BIPN-InvWeight ($\alpha=2$) & Ep 4 & 0{,}0120 & 0{,}0071 & 0{,}0032 & 0{,}0127 & 0{,}0046 \\
-\cmidrule(lr){2-9}
-\textbf{Tmall} & Hướng tiếp cận 2 & LightGCN-Aligned (Đối chứng) & Ep 56 & 0{,}0595 & 0{,}0369 & 0{,}0199 & 0{,}0492 & 0{,}0229 \\
-\textbf{Tmall} & (Chuẩn hóa đồng bộ, $\lambda_u^{\mathrm{rank}}$ logarit & BIPN-Aligned ($\lambda_u = 1/N_u$, pat=10) & Ep 47 & 0{,}2268 & 0{,}1410 & 0{,}0732 & 0{,}2032 & 0{,}0884 \\
-\textbf{Tmall} & \& Trọng số bảo toàn thang đo) & \textbf{BIPN-Learned (Đề xuất)} & \textbf{Ep 47} & \textbf{0{,}2391}$^{**}$ & \textbf{0{,}1460}$^{*}$ & \textbf{0{,}0772}$^{*}$ & \textbf{0{,}2075}$^{*}$ & \textbf{0{,}0923}$^{*}$ \\
-\textbf{Tmall} & & \textbf{BIPN-Weighted (Đề xuất)} & \textbf{Ep 58} & \textbf{0{,}2397}$^{**}$ & \textbf{0{,}1472}$^{**}$ & \textbf{0{,}0771}$^{*}$ & \textbf{0{,}2108}$^{**}$ & \textbf{0{,}0928}$^{**}$ \\
+\multicolumn{7}{l}{\textbf{Tmall} -- tham chiếu} \\
+BIPN (công bố gốc~\cite{yan2024bipn}) & --- & --- & 0{,}1414 & 0{,}0741 & 0{,}2033 & 0{,}0898 \\
+\texttt{official-bipn} (pat=5) & 33 & 0{,}2245 & 0{,}1398 & 0{,}0736 & 0{,}2000 & 0{,}0884 \\
+\multicolumn{7}{l}{\textbf{Tmall} -- Hướng tiếp cận 1} \\
+LightGCN-Base & 20 & 0{,}0236 & 0{,}0141 & 0{,}0070 & 0{,}0197 & 0{,}0083 \\
+BIPN-InvLearned & 1 & 0{,}0154 & 0{,}0089 & 0{,}0045 & 0{,}0132 & 0{,}0055 \\
+BIPN-InvWeight ($\alpha=2$) & 4 & 0{,}0120 & 0{,}0071 & 0{,}0032 & 0{,}0127 & 0{,}0046 \\
+\multicolumn{7}{l}{\textbf{Tmall} -- Hướng tiếp cận 2} \\
+LightGCN-Aligned & 56 & 0{,}0595 & 0{,}0369 & 0{,}0199 & 0{,}0492 & 0{,}0229 \\
+BIPN-Aligned (pat=10) & 47 & 0{,}2268 & 0{,}1410 & 0{,}0732 & 0{,}2032 & 0{,}0884 \\
+\textbf{BIPN-Learned} & \textbf{47} & \textbf{0{,}2391}$^{**}$ & \textbf{0{,}1460}$^{*}$ & \textbf{0{,}0772}$^{*}$ & \textbf{0{,}2075}$^{*}$ & \textbf{0{,}0923}$^{*}$ \\
+\textbf{BIPN-Weighted} & \textbf{58} & \textbf{0{,}2397}$^{**}$ & \textbf{0{,}1472}$^{**}$ & \textbf{0{,}0771}$^{*}$ & \textbf{0{,}2108}$^{**}$ & \textbf{0{,}0928}$^{**}$ \\
 \midrule
-\textbf{Retailrocket} & Hướng tiếp cận 1 & LightGCN-Base (Đối chứng) & Ep 1 & 0{,}0011 & 0{,}0003 & 0{,}0001 & 0{,}0007 & 0{,}0002 \\
-\textbf{Retailrocket} & (Khung cơ sở, trọng số $N_{\mathrm{all}}/n_b$) & BIPN-Base ($\lambda_u = 1/N_u$) & Ep 1 & 0{,}0814 & 0{,}1275 & 0{,}0901 & 0{,}1515 & 0{,}0962 \\
-\textbf{Retailrocket} & & BIPN-InvWeight ($\alpha=2$) & Ep 1 & 0{,}0757 & 0{,}1229 & 0{,}0865 & 0{,}1482 & 0{,}0929 \\
-\cmidrule(lr){2-9}
-\textbf{Retailrocket} & Hướng tiếp cận 2 & LightGCN-Aligned (Đối chứng) & Ep 12 & 0{,}0226 & 0{,}0046 & 0{,}0035 & 0{,}0055 & 0{,}0037 \\
-\textbf{Retailrocket} & (Chuẩn hóa đồng bộ, $\lambda_u^{\mathrm{rank}}$ logarit & BIPN-Aligned ($\lambda_u = 1/N_u$) & Ep 5 & 0{,}4983 & 0{,}8571 & 0{,}7451 & 0{,}8787 & 0{,}7506 \\
-\textbf{Retailrocket} & \& Trọng số bảo toàn thang đo) & \textbf{BIPN-Weighted (Đề xuất)} & \textbf{Ep 2} & \textbf{0{,}5198}$^{*}$ & \textbf{0{,}8590} & \textbf{0{,}7459} & \textbf{0{,}8805} & \textbf{0{,}7513} \\
-\textbf{Retailrocket} & & \textbf{BIPN-Learned (Đề xuất)} & \textbf{Ep 4} & \textbf{0{,}5198}$^{*}$ & \textbf{0{,}8599}$^{*}$ & \textbf{0{,}7462} & \textbf{0{,}8805} & \textbf{0{,}7514} \\
+\multicolumn{7}{l}{\textbf{Retailrocket} -- Hướng tiếp cận 1} \\
+LightGCN-Base & 1 & 0{,}0000 & 0{,}0003 & 0{,}0001 & 0{,}0007 & 0{,}0002 \\
+BIPN-Base & 1 & 0{,}0814 & 0{,}1275 & 0{,}0901 & 0{,}1515 & 0{,}0962 \\
+BIPN-InvWeight ($\alpha=2$) & 1 & 0{,}0757 & 0{,}1229 & 0{,}0865 & 0{,}1482 & 0{,}0929 \\
+\multicolumn{7}{l}{\textbf{Retailrocket} -- Hướng tiếp cận 2} \\
+LightGCN-Aligned & 12 & 0{,}0226 & 0{,}0046 & 0{,}0035 & 0{,}0055 & 0{,}0037 \\
+BIPN-Aligned & 5 & 0{,}4983 & 0{,}8571 & 0{,}7451 & 0{,}8787 & 0{,}7506 \\
+\textbf{BIPN-Weighted} & \textbf{2} & \textbf{0{,}5198}$^{*}$ & \textbf{0{,}8590} & \textbf{0{,}7459} & \textbf{0{,}8805} & \textbf{0{,}7513} \\
+\textbf{BIPN-Learned} & \textbf{4} & \textbf{0{,}5198}$^{*}$ & \textbf{0{,}8599}$^{*}$ & \textbf{0{,}7462} & \textbf{0{,}8805} & \textbf{0{,}7514} \\
 \bottomrule
 \end{tabular}%
 }
 \end{table}
 
-Số liệu thực nghiệm tại Bảng~\ref{tab:result} cung cấp bốn luận cứ định lượng trọng tâm:
-\begin{enumerate}
-\item \textbf{Khả năng tái lập và ưu thế rõ rệt của kiến trúc đa hành vi so với đơn hành vi:} Trên tập dữ liệu chuẩn Tmall, bản tái lập mã nguồn gốc (\texttt{official-bipn}, sử dụng kiến trúc chuẩn hóa đồng bộ với quy tắc $\lambda_u = 1/N_u$) đạt Test HR@10 là 0{,}1398 tại độ kiên nhẫn dừng sớm 5 epoch (Ep 33) và đạt 0{,}1410 tại độ kiên nhẫn 10 epoch (\texttt{BIPN-Aligned}, Ep 47), khớp sát mức công bố 0{,}1414 của Yan và cộng sự~\cite{yan2024bipn}. Khi đặt cạnh mô hình đơn hành vi LightGCN ở cả hai cấu hình (Test HR@10 đạt 0{,}0141 và 0{,}0369 trên Tmall; 0{,}0003 và 0{,}0046 trên Retailrocket), kiến trúc đa hành vi đạt mức cải thiện gấp từ 4{,}0 đến 9{,}9 lần trên Tmall và từ 186 đến 425 lần trên Retailrocket.
-\item \textbf{Hạn chế của Hướng tiếp cận 1 (\texttt{BIPN-InvWeight} và \texttt{BIPN-InvLearned}):} Khi áp dụng trọng số chứa thừa số nghịch đảo tần suất $N_{\mathrm{all}}/n_b$ trên khung cơ sở chưa chuẩn hóa đơn vị xuyên tầng, hiệu năng kiểm tra trên Retailrocket suy giảm nhẹ so với bản cơ sở \texttt{BIPN-Base} (0{,}1229 so với 0{,}1275, giảm 3{,}6\%), nhưng trên tập Tmall lại sụt giảm nghiêm trọng xuống 0{,}0071 ở \texttt{BIPN-InvWeight} và 0{,}0089 ở \texttt{BIPN-InvLearned} (giảm 93{,}6\%--94{,}9\% so với bản tái lập chuẩn).
-\item \textbf{Hiệu quả cải tiến và ý nghĩa thống kê trên tập chuẩn Tmall ở Hướng tiếp cận 2:} Đặt trên cùng nền tảng chuẩn hóa xuyên tầng và kết nối dư với \texttt{official-bipn} ($\lambda_u = 1/N_u$, Test HR@10 = 0{,}1398) và \texttt{BIPN-Aligned} (Test HR@10 = 0{,}1410), việc tích hợp cơ chế điều hòa logarit tách pha $\lambda_u^{\mathrm{rank}} = [1 + \log_2(N_u + 1)]^{-1}$ cùng trọng số hành vi bảo toàn thang đo giúp hai biến thể đề xuất \texttt{BIPN-Weighted} và \texttt{BIPN-Learned} nâng Valid HR@10 lên \textbf{0{,}2397} và \textbf{0{,}2391}, đồng thời nâng Test HR@10 lên \textbf{0{,}1472} ($t = 3{,}39, p = 7{,}02 \times 10^{-4}$ so với \texttt{official-bipn}; $t = 2{,}80, p = 5{,}18 \times 10^{-3}$ so với \texttt{BIPN-Aligned}) và \textbf{0{,}1460} ($t = 2{,}83, p = 4{,}67 \times 10^{-3}$), NDCG@10 đạt \textbf{0{,}0771} và \textbf{0{,}0772} ($p < 0{,}01$), HR@20 đạt \textbf{0{,}2108} và \textbf{0{,}2075}, NDCG@20 đạt \textbf{0{,}0928} và \textbf{0{,}0923} ($p < 0{,}001$). Hơn nữa, khi bóc tách riêng tác động của công thức điều hòa logarit $\lambda_u^{\mathrm{rank}}$ so với quy tắc gốc $\lambda_u = 1/N_u$ ngay trên cùng bộ trọng số đã huấn luyện của \texttt{BIPN-Weighted}, cơ chế $\lambda_u^{\mathrm{rank}}$ giúp nâng Test HR@10 từ 0{,}1447 lên 0{,}1472 ($t = 3{,}74, p = 1{,}84 \times 10^{-4}$) và Test NDCG@10 từ 0{,}0754 lên 0{,}0771 ($t = 6{,}38, p = 1{,}78 \times 10^{-10}$), vượt qua mức tham chiếu của bài báo gốc SIGIR 2024 trên cả bốn độ đo.
-\item \textbf{Phân tích bóc tách đóng góp trên tập dữ liệu mới Retailrocket:} Kết quả trên Retailrocket cho phép tách bạch rõ vai trò của từng nhóm cải tiến. Trước hết, việc chuyển từ khung cơ sở chưa chuẩn hóa (\texttt{BIPN-Base}) sang khung chuẩn hóa L2 xuyên tầng và kết nối dư (\texttt{BIPN-Aligned}, vẫn giữ $\lambda_u = 1/N_u$) đóng vai trò nền tảng khi nâng Test HR@10 từ 0{,}1275 lên 0{,}8571 và Valid HR@10 từ 0{,}0814 lên 0{,}4983. Tiếp đó, trên cùng khung \texttt{BIPN-Aligned}, việc thay thế quy tắc $\lambda_u = 1/N_u$ bằng điều hòa logarit tách pha kết hợp trọng số hành vi tiếp tục nâng Valid HR@10 từ \textbf{0{,}4983} lên \textbf{0{,}5198} (+2{,}15\% tuyệt đối, $t = 2{,}98, p = 2{,}96 \times 10^{-3}$) và Valid NDCG@10 từ \textbf{0{,}3233} lên \textbf{0{,}3375} ($t = 3{,}53, p = 4{,}34 \times 10^{-4}$), đồng thời nâng Test HR@10 lên mức \textbf{0{,}8590} (\texttt{BIPN-Weighted}, $p = 0{,}0445$) và \textbf{0{,}8599} (\texttt{BIPN-Learned}, $t = 3{,}08, p = 2{,}09 \times 10^{-3}$). Sở dĩ biên độ cải thiện do $\lambda_u^{\mathrm{rank}}$ mang lại thể hiện rõ nét hơn trên tập Validation (+2{,}15\%) so với tập Test (+0{,}28\%) là do cấu trúc dữ liệu: theo quy trình chia tách thời gian tại Mục~\ref{sec:datasets}, 100\% người dùng trong tập Validation (gồm những người có từ 3 lần mua trở lên) đều có lịch sử mua huấn luyện $N_u \ge 1$ nên toàn bộ đều được kích hoạt công thức điều hòa logarit; ngược lại, trong tập Test có tới 68{,}4\% người dùng chỉ phát sinh duy nhất 1 giao dịch mua nằm ở tập Test (tức $N_u = 0$ trong tập huấn luyện, khiến $\lambda_u^{\mathrm{rank}} = 1$ trùng với công thức gốc), làm mức tăng trung bình trên toàn tập Test bị pha loãng bởi nhóm người dùng khởi đầu lạnh ($N_u = 0$).
-\end{enumerate}
+Trước hết, kết quả trên Tmall cho thấy mô hình gốc được tái lập sát với công bố: \texttt{official-bipn} đạt Test HR@10 là 0{,}1398 với độ kiên nhẫn 5 epoch (Ep 33) và 0{,}1410 với độ kiên nhẫn 10 epoch (\texttt{BIPN-Aligned}, Ep 47), so với mức 0{,}1414 của Yan và cộng sự~\cite{yan2024bipn}. Kiến trúc đa hành vi cho kết quả cao hơn rõ rệt so với LightGCN ở cả hai cấu hình (Test HR@10 của LightGCN là 0{,}0141 và 0{,}0369 trên Tmall; 0{,}0003 và 0{,}0046 trên Retailrocket), với mức chênh từ 4{,}0 đến 9{,}9 lần trên Tmall và từ 186 đến 425 lần trên Retailrocket.
 
-\begin{figure}[H]
+Ngược lại, Hướng tiếp cận 1 không mang lại cải thiện. Khi dùng trọng số chứa thừa số nghịch đảo tần suất $N_{\mathrm{all}}/n_b$ trên khung cơ sở chưa đồng bộ, Test HR@10 trên Retailrocket giảm nhẹ so với \texttt{BIPN-Base} (0{,}1229 so với 0{,}1275, giảm 3{,}6\%), còn trên Tmall giảm mạnh xuống 0{,}0071 ở \texttt{BIPN-InvWeight} và 0{,}0089 ở \texttt{BIPN-InvLearned}, tức giảm 93{,}6\%--94{,}9\% so với bản tái lập.
+
+Với Hướng tiếp cận 2 trên Tmall, \texttt{BIPN-Weighted} và \texttt{BIPN-Learned} đạt Valid HR@10 lần lượt 0{,}2397 và 0{,}2391, Test HR@10 lần lượt \textbf{0{,}1472} và \textbf{0{,}1460}. So với \texttt{official-bipn} (0{,}1398), mức tăng của \texttt{BIPN-Weighted} có ý nghĩa thống kê ($t = 3{,}39, p = 7{,}02 \times 10^{-4}$), và vẫn có ý nghĩa khi so với \texttt{BIPN-Aligned} (0{,}1410; $t = 2{,}80, p = 5{,}18 \times 10^{-3}$); \texttt{BIPN-Learned} có $p = 4{,}67 \times 10^{-3}$ và $p = 0{,}024$ ở hai phép so sánh tương ứng. Cả hai biến thể đều cao hơn mức công bố của bài báo gốc trên bốn độ đo. Để tách riêng tác động của $\lambda_u^{\mathrm{rank}}$, cùng checkpoint \texttt{BIPN-Weighted} được chấm lại với $\lambda_u = 1/N_u$: Test HR@10 giảm từ 0{,}1472 xuống 0{,}1447 ($t = 3{,}74, p = 1{,}84 \times 10^{-4}$) và Test NDCG@10 từ 0{,}0771 xuống 0{,}0754 ($p = 1{,}78 \times 10^{-10}$). Trong khi đó, hai biến thể trọng số không khác nhau có ý nghĩa ($p = 0{,}45$), phù hợp với việc các trọng số hành vi sau huấn luyện chỉ nằm trong khoảng 0{,}98--1{,}01. Như vậy, mức cải thiện chủ yếu đến từ $\lambda_u^{\mathrm{rank}}$, còn trọng số hành vi đóng góp không đáng kể.
+
+Trên Retailrocket, cần tách hai bước. Bước đồng bộ khung cơ sở (\texttt{BIPN-Base}) với mã nguồn gốc (\texttt{BIPN-Aligned}) nâng Test HR@10 từ 0{,}1275 lên 0{,}8571; mức tăng này đến từ việc sửa sai lệch cài đặt, không phải từ phương pháp đề xuất. Mức Test HR@10 cao một phần do đặc điểm dữ liệu: 85{,}6\% món hàng của tập kiểm tra (10.035/11.719) đã có trong giỏ hàng của chính người dùng ở tập huấn luyện. Ở bước tiếp theo, trên khung \texttt{BIPN-Aligned}, $\lambda_u^{\mathrm{rank}}$ kết hợp trọng số hành vi nâng Valid HR@10 từ 0{,}4983 lên 0{,}5198 ($t = 2{,}98, p = 2{,}96 \times 10^{-3}$) và Valid NDCG@10 từ 0{,}3233 lên 0{,}3375 ($p = 4{,}34 \times 10^{-4}$), nhưng Test HR@10 chỉ tăng lên 0{,}8590 (\texttt{BIPN-Weighted}, $p = 0{,}0445$) và 0{,}8599 (\texttt{BIPN-Learned}, $p = 2{,}09 \times 10^{-3}$). Chênh lệch giữa hai tập là do cấu trúc dữ liệu: mọi người dùng trong tập Validation đều có $N_u \ge 1$ nên đều chịu tác động của $\lambda_u^{\mathrm{rank}}$, trong khi 81{,}4\% người dùng trong tập Test có $N_u = 0$, khi đó $\lambda_u^{\mathrm{rank}} = 1$ giống công thức gốc.
+
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_performance_metrics_vi}
-\caption{Đối chiếu hiệu năng thực nghiệm đa chỉ số (HR@10, NDCG@10, HR@20, NDCG@20) qua cả hai hướng tiếp cận trên hai bộ dữ liệu Tmall (a, b) và Retailrocket (c, d).}
+\caption{Kết quả của hai hướng tiếp cận trên Tmall (a, b) và Retailrocket (c, d). Mốc so sánh BIPN là \texttt{official-bipn} (Ep 33) ở (a, b), BIPN-Base ở (c) và BIPN-Aligned ở (d); LightGCN là LightGCN-Base ở (a--c) và LightGCN-Aligned ở (d).}
 \label{fig:performance}
 \end{figure}
 
-Hình~\ref{fig:performance} minh họa trực quan tương quan hiệu năng giữa hai hướng tiếp cận trên cả hai bộ dữ liệu. Trên Tmall (đồ thị con a và b), trong khi biến thể \texttt{BIPN-InvWeight} của Hướng tiếp cận 1 sụt giảm sâu, hai biến thể \texttt{BIPN-Weighted} và \texttt{BIPN-Learned} của Hướng tiếp cận 2 đều vượt qua đường chuẩn tham chiếu của bài báo gốc SIGIR 2024 trên cả bốn thước đo. Trên Retailrocket (đồ thị con c và d), tỷ số chất lượng xếp hạng $\text{NDCG@10}/\text{HR@10}$ đạt mức cao (0{,}707 ở Hướng tiếp cận 1 và tăng lên 0{,}868 ở Hướng tiếp cận 2), cho thấy các món hàng mục tiêu được xếp ở nhóm vị trí dẫn đầu danh sách gợi ý.
+Hình~\ref{fig:performance} minh họa kết quả của hai hướng tiếp cận trên cả hai bộ dữ liệu. Trên Tmall (đồ thị con a và b), biến thể \texttt{BIPN-InvWeight} của Hướng tiếp cận 1 giảm mạnh, trong khi \texttt{BIPN-Weighted} và \texttt{BIPN-Learned} của Hướng tiếp cận 2 đều cao hơn mức công bố của bài báo gốc trên cả bốn thước đo. Trên Retailrocket (đồ thị con c và d), tỷ số $\text{NDCG@10}/\text{HR@10}$ tăng từ 0{,}707 ở Hướng tiếp cận 1 lên 0{,}868 ở Hướng tiếp cận 2, nghĩa là khi gợi ý đúng, món hàng mục tiêu thường nằm ở các vị trí đầu danh sách.
 
-\subsection{Thảo luận Chuyên sâu và Các Luận cứ Khoa học}
+\subsection{Thảo luận}
 \label{sec:discussion}
 
-\paragraph{1. Cơ chế chuyển pha thẩm thấu đồ thị và vai trò của hành vi phụ trợ.}
-Khoảng cách chênh lệch hiệu năng hàng trăm lần giữa mô hình đa hành vi và mô hình đơn hành vi trên tập Retailrocket được lý giải trực tiếp từ cấu trúc topo của đồ thị tương tác. Hình~\ref{fig:connectivity} mô tả phân bố bậc đỉnh trên thang Log-Log và tỷ lệ bao phủ của thành phần liên thông khổng lồ (Giant Connected Component -- GCC) trên hai bộ dữ liệu.
+\paragraph{1. Cấu trúc đồ thị và vai trò của hành vi phụ trợ.}
+Khoảng cách hiệu năng hàng trăm lần giữa mô hình đa hành vi và mô hình đơn hành vi trên Retailrocket có thể được giải thích một phần bằng cấu trúc của đồ thị tương tác. Hình~\ref{fig:connectivity} mô tả phân bố bậc đỉnh trên thang Log-Log và tỷ lệ đỉnh thuộc thành phần liên thông lớn nhất (Giant Connected Component -- GCC), đo trực tiếp trên đồ thị huấn luyện. Tập đỉnh gồm toàn bộ người dùng và món hàng của mỗi bộ dữ liệu, đúng kích thước ma trận kề mà mô hình sử dụng.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_adv1_graph_connectivity_vi}
-\caption{Phân tích topo đồ thị: (a) Phân bố bậc đỉnh trên thang Log-Log; và (b) Tỷ lệ bao phủ của Thành phần liên thông khổng lồ (GCC Size \%).}
+\caption{Cấu trúc đồ thị huấn luyện khi chỉ dùng cạnh mua và khi gộp mọi hành vi: (a) Phân bố bậc đỉnh trên Retailrocket (thang Log-Log, không gồm đỉnh bậc 0); (b) Tỷ lệ đỉnh thuộc thành phần liên thông lớn nhất trên hai bộ dữ liệu.}
 \label{fig:connectivity}
 \end{figure}
 
-Trên tập Retailrocket, đồ thị đơn hành vi mua hàng có tới 74{,}2\% số đỉnh cô lập với bậc $k \le 1$, và kích thước GCC chỉ đạt 25{,}8\%. Tình trạng phân mảnh này khiến ma trận kề bị đứt gãy liên kết, làm suy yếu dòng lan truyền thông điệp qua các tầng GCN (dẫn tới Test HR@10 chỉ đạt 0{,}0003 ở \texttt{LightGCN-Base} và 0{,}0046 ở \texttt{LightGCN-Aligned}). Trái lại, việc BIPN tích hợp hơn 110.000 tương tác phụ trợ đã kích hoạt quá trình chuyển pha thẩm thấu đồ thị (graph percolation), nâng kích thước GCC lên 99{,}4\% trên Retailrocket và 99{,}8\% trên Tmall, tái lập cấu trúc mạng không tỷ lệ tuân theo định luật lũy thừa $P(k) \propto k^{-\gamma}$. Nhờ đó, như thể hiện trên Hình~\ref{fig:sparsity}, khi mật độ tương tác mua trung bình giảm từ 4{,}75 lượt/người (Tmall) xuống 0{,}74 lượt/người (Retailrocket), kiến trúc đa hành vi vẫn duy trì độ bền vững trước hiện tượng thưa thớt dữ liệu.
+Trên tập Retailrocket, đồ thị chỉ gồm cạnh mua có 80{,}6\% số đỉnh không có cạnh nào (bậc 0), 95{,}8\% số đỉnh có bậc $k \le 1$, và GCC chỉ chứa 13{,}3\% số đỉnh. Tình trạng phân mảnh này khiến thông điệp gần như không lan truyền được qua các tầng GCN, phù hợp với Test HR@10 rất thấp của LightGCN (0{,}0003 ở \texttt{LightGCN-Base} và 0{,}0046 ở \texttt{LightGCN-Aligned}). Khi gộp thêm hơn 110.000 tương tác phụ trợ, GCC tăng lên 98{,}0\% số đỉnh và tỷ lệ đỉnh bậc 0 giảm còn 0{,}3\%; phân bố bậc trở nên lệch với đuôi dài (Hình~\ref{fig:connectivity}a). Trên Tmall, đồ thị chỉ gồm cạnh mua vốn đã liên thông tốt (GCC 97{,}1\%) và tăng lên 99{,}98\% khi gộp mọi hành vi, nên khoảng cách giữa BIPN và LightGCN trên Tmall không thể giải thích chủ yếu bằng độ liên thông. Mặt khác, như thể hiện trên Hình~\ref{fig:sparsity}, mật độ mua trung bình trên Retailrocket chỉ là 0{,}74 lượt/người, so với 4{,}35 lượt/người trên Tmall. Ở mức thưa này, LightGCN chỉ dựa trên cạnh mua gần như không gợi ý đúng (Test HR@10 0{,}0046 ở \texttt{LightGCN-Aligned}), trong khi BIPN dùng thêm hành vi phụ trợ đạt 0{,}8571 (\texttt{BIPN-Aligned}).
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
-\includegraphics[width=\textwidth]{fig_sparsity_robustness_vi}
-\caption{Mật độ tương tác mua và Tỷ lệ bảo toàn hiệu năng của kiến trúc đa hành vi BIPN so với LightGCN khi chuyển giao sang miền dữ liệu thưa thớt Retailrocket.}
+\includegraphics[width=0.6\textwidth]{fig_sparsity_robustness_vi}
+\caption{Số lượt mua trung bình trên mỗi người dùng trong tập huấn luyện của Tmall và Retailrocket.}
 \label{fig:sparsity}
 \end{figure}
 
-\paragraph{2. Giải phẫu nguyên nhân suy thoái của Hướng tiếp cận 1 và cơ chế phục hồi không gian pha ở Hướng tiếp cận 2.}
-Nhằm lý giải vì sao biến thể \texttt{BIPN-InvWeight} trong Hướng tiếp cận 1 duy trì được hiệu năng trên Retailrocket nhưng lại suy giảm mạnh trên Tmall (Hình~\ref{fig:gain_ablation}), lý thuyết học biểu diễn tương phản trên siêu cầu đơn vị của Wang và Isola~\cite{wang2020alignment} được áp dụng thông qua hai đại lượng là mất mát thẳng hàng $\mathcal{L}_{\mathrm{align}} = \mathbb{E}_{(u,i) \sim p_{\mathrm{pos}}}\big[\lVert \tilde{\mathbf{e}}_u - \tilde{\mathbf{e}}_i \rVert_2^2\big]$ và mất mát đồng đều $\mathcal{L}_{\mathrm{uniform}} = \log \mathbb{E}_{u, u' \sim p_{\mathrm{data}}}\big[\exp(-2\lVert \tilde{\mathbf{e}}_u - \tilde{\mathbf{e}}_{u'} \rVert_2^2)\big]$. Một không gian nhúng tối ưu phải đồng thời đạt giá trị $\mathcal{L}_{\mathrm{align}}$ thấp (kéo gần các cặp tương tác dương) và duy trì $\mathcal{L}_{\mathrm{uniform}}$ ở mức âm lớn (phân tán đẳng hướng nhằm bảo toàn entropy thông tin). Hình~\ref{fig:alignment} xác định vị trí của các mô hình trong không gian pha hai chiều đo lường hai đại lượng đối ngẫu này.
+\paragraph{2. Không gian biểu diễn của hai hướng tiếp cận.}
+Để tìm hiểu vì sao biến thể của Hướng tiếp cận 1 (\texttt{BIPN-InvWeight}) giữ được hiệu năng trên Retailrocket nhưng giảm mạnh trên Tmall (Hình~\ref{fig:gain_ablation}), nghiên cứu sử dụng hai đại lượng của Wang và Isola~\cite{wang2020alignment} về học biểu diễn trên siêu cầu đơn vị, gồm mất mát thẳng hàng và mất mát đồng đều:
+\begin{gather}
+\mathcal{L}_{\mathrm{align}} = \mathbb{E}_{(u,i) \sim p_{\mathrm{pos}}}\big[\lVert \tilde{\mathbf{e}}_u - \tilde{\mathbf{e}}_i \rVert_2^2\big], \label{eq:align} \\
+\mathcal{L}_{\mathrm{uniform}} = \log \mathbb{E}_{u, u' \sim p_{\mathrm{data}}}\big[\exp(-2\lVert \tilde{\mathbf{e}}_u - \tilde{\mathbf{e}}_{u'} \rVert_2^2)\big]. \label{eq:uniform}
+\end{gather}
+Theo Wang và Isola, $\mathcal{L}_{\mathrm{align}}$ thấp nghĩa là các cặp tương tác dương nằm gần nhau, còn $\mathcal{L}_{\mathrm{uniform}}$ càng âm nghĩa là các vector phân tán đều trên siêu cầu. Hai đại lượng được đo trực tiếp trên checkpoint của từng mô hình: $\tilde{\mathbf{e}}$ là embedding nền sau đồ thị toàn cục (với LightGCN là embedding cuối) đã chuẩn hóa L2; $p_{\mathrm{pos}}$ là các cặp người dùng--món hàng có hành vi mua trong tập huấn luyện; $\mathcal{L}_{\mathrm{uniform}}$ được ước lượng trên $10^6$ cặp người dùng chọn ngẫu nhiên. Kết quả được thể hiện trên Hình~\ref{fig:alignment}.
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=\textwidth]{fig_relative_gain_ablation_vi}
-\caption{Hệ số gia tăng tri thức đa hành vi (a) và Phân tích bóc tách đối xứng giữa Hướng tiếp cận 1 (suy giảm âm) và Hướng tiếp cận 2 (tăng trưởng dương) so với mô hình BIPN chuẩn (b).}
+\caption{Hệ số gia tăng của BIPN so với LightGCN (a) và mức thay đổi Test HR@10 của Hướng tiếp cận 1 và Hướng tiếp cận 2 (b). Mốc so sánh ở (b): \texttt{official-bipn} (Ep 33) trên Tmall; \texttt{BIPN-Base} cho Hướng tiếp cận 1 và \texttt{BIPN-Aligned} cho Hướng tiếp cận 2 trên Retailrocket.}
 \label{fig:gain_ablation}
 \end{figure}
 
-\begin{figure}[H]
+\begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.95\textwidth]{fig_adv3_alignment_uniformity_vi}
-\caption{Không gian pha hình học biểu diễn đo lường Tính Thẳng hàng (Alignment) và Tính Đồng đều (Uniformity) theo lý thuyết Wang \& Isola (ICML 2020), thể hiện quỹ đạo suy thoái ở Hướng tiếp cận 1 và quỹ đạo tái cấu trúc ở Hướng tiếp cận 2.}
+\caption{Alignment và Uniformity (Wang \& Isola, ICML 2020) của embedding nền, đo trên checkpoint đã huấn luyện của từng mô hình trên Tmall (a) và Retailrocket (b).}
 \label{fig:alignment}
 \end{figure}
 
-Tọa độ không gian pha $(\mathcal{L}_{\mathrm{align}}, \mathcal{L}_{\mathrm{uniform}})$ trên Hình~\ref{fig:alignment} cho thấy mô hình BIPN chuẩn trên cả Tmall $(0{,}38, -2{,}85)$ và Retailrocket $(0{,}46, -2{,}60)$ đều nằm trong vùng hội tụ tốt. Ngược lại, điểm biểu diễn của biến thể \texttt{BIPN-InvWeight} (Hướng tiếp cận 1) trên Tmall bị dịch chuyển theo quỹ đạo suy thoái sang vùng sụp đổ biểu diễn (representation collapse) với tọa độ $(1{,}42, -0{,}75)$. Hiện tượng này bắt nguồn từ việc chia cho tần suất $n_b$ trong công thức~(\ref{eq:weight_norm}) trên tập mẫu giỏ hàng quá nhỏ (1.996 lượt giữa 1.813.498 lượt xem lướt, tỷ lệ 1:908), khiến trọng số $w_{\mathrm{cart}}^{\mathrm{inv}}$ bị nhân lên $370{,}5$ lần; kết hợp với việc thiếu chuẩn hóa L2 từng tầng GCN, các xung đạo hàm lớn ép các vector nhúng co cụm về một vùng hẹp trên siêu cầu và làm suy giảm tính đẳng hướng.
+Trên Tmall, bản tái lập \texttt{official-bipn} đạt $(\mathcal{L}_{\mathrm{align}}, \mathcal{L}_{\mathrm{uniform}}) = (1{,}18; -3{,}80)$. Biến thể \texttt{BIPN-InvWeight} của Hướng tiếp cận 1 có $\mathcal{L}_{\mathrm{align}}$ gần như không đổi (1{,}19) nhưng $\mathcal{L}_{\mathrm{uniform}}$ tăng lên $-1{,}12$, tức embedding người dùng co cụm về một vùng hẹp trên siêu cầu. Kết quả này phù hợp với giả thuyết rằng trọng số $w_{\mathrm{cart}}^{\mathrm{inv}}$ bị nhân lên $370{,}5$ lần (do chia cho $n_{\mathrm{cart}}$ quá nhỏ, 1.996 lượt so với 1.813.498 lượt xem) gây ra các xung đạo hàm lớn. Tuy nhiên, nghiên cứu không chạy \texttt{BIPN-Base} không trọng số trên Tmall, nên chưa tách được phần đóng góp của trọng số và của khung cơ sở chưa đồng bộ. Trên Retailrocket, nơi $w_{\mathrm{cart}}^{\mathrm{inv}}$ nhỏ hơn nhiều, \texttt{BIPN-InvWeight} $(0{,}50; -2{,}46)$ gần như trùng với \texttt{BIPN-Base} $(0{,}50; -2{,}49)$.
 
-Trong Hướng tiếp cận 2, việc thay thế trọng số nghịch đảo tần suất bằng chuẩn hóa bảo toàn trung bình~(\ref{eq:w_norm2}) và hàm điều biến chặn $\tanh$~(\ref{eq:w_learned}) giữ cho mọi trọng số hành vi nằm trong miền ổn định $w_b \in [0{,}97, 1{,}05]$, kết hợp cùng chuẩn hóa đơn vị xuyên tầng~(\ref{eq:gcn_aligned}) đã tạo ra quỹ đạo tái cấu trúc đưa các mô hình \texttt{BIPN-Weighted} $(0{,}33, -2{,}97)$ và \texttt{BIPN-Learned} $(0{,}35, -2{,}92)$ tiến sâu hơn vào vùng hội tụ mong muốn. Bên cạnh đó, việc tách biệt $\lambda_u^{\mathrm{train}} = 1/N_u$ và $\lambda_u^{\mathrm{rank}} = [1 + \log_2(N_u + 1)]^{-1}$ giải quyết bài toán phân bổ trọng số cho nhóm người dùng có ít giao dịch ($N_u = 1$) mà không gây rò rỉ tự tương quan trong quá trình tối ưu hóa BPR, qua đó lý giải sự cải thiện hiệu năng có ý nghĩa thống kê trên cả Tmall (Test HR@10 đạt 0{,}1472, $p < 0{,}001$) và Retailrocket (Valid HR@10 tăng từ 0{,}4983 lên 0{,}5198, $p < 0{,}01$; Test HR@10 đạt 0{,}8599, $p < 0{,}01$).
+Trong Hướng tiếp cận 2, các trọng số hành vi sau huấn luyện chỉ nằm trong khoảng 0{,}98--1{,}01, và embedding nền của \texttt{BIPN-Weighted} $(1{,}18; -3{,}79)$ và \texttt{BIPN-Learned} $(1{,}18; -3{,}79)$ gần như trùng với \texttt{official-bipn}. Điều này hợp lý vì $\lambda_u^{\mathrm{rank}}$ chỉ thay đổi cách kết hợp điểm khi xếp hạng, không thay đổi embedding. Ngoài ra, \texttt{LightGCN-Aligned} có $\mathcal{L}_{\mathrm{align}}$ thấp nhất trên cả hai bộ dữ liệu (0{,}72 trên Tmall, 0{,}22 trên Retailrocket) nhưng HR@10 thấp hơn nhiều so với các mô hình BIPN đã đồng bộ; do đó hai đại lượng này, khi đo trên embedding nền, giúp phát hiện hiện tượng co cụm nhưng không đủ để giải thích chất lượng xếp hạng của BIPN, vốn còn phụ thuộc mạng lọc sở thích. Như đã phân tích tại Mục~\ref{sec:results}, mức cải thiện của Hướng tiếp cận 2 chủ yếu đến từ việc tách biệt $\lambda_u^{\mathrm{train}} = 1/N_u$ và $\lambda_u^{\mathrm{rank}}$: cách làm này dùng được nhánh sở thích cá nhân hóa cho người dùng có ít giao dịch khi xếp hạng mà không thay đổi quá trình huấn luyện.
 
 \section{Kết luận và Hướng Phát triển}
 \label{sec:conclusion}
 
-Nghiên cứu này đã thực hiện đánh giá thực nghiệm độc lập, kiểm chứng năng lực khái quát hóa liên nền tảng và phân tích đối sánh hai hướng tiếp cận cải tiến cho mô hình gợi ý đa hành vi BIPN trên hai tập dữ liệu Tmall và Retailrocket cùng mô hình đối chứng LightGCN. Kết quả nghiên cứu rút ra ba kết luận khoa học trọng tâm: (1) tích hợp dữ liệu đa hành vi thông qua đồ thị toàn cục giúp khôi phục thành phần liên thông khổng lồ trên các ma trận tương tác thưa thớt, mang lại mức cải thiện hiệu năng rõ rệt so với mô hình đơn hành vi; (2) phương pháp gán trọng số nghịch đảo tần suất tĩnh trên khung chưa chuẩn hóa dễ dẫn tới hiện tượng phóng đại đạo hàm cục bộ và sụp đổ biểu diễn khi phân bố phễu hành vi mất cân bằng cực đoan; và (3) trên nền tảng chuẩn hóa đơn vị xuyên tầng, cơ chế điều hòa ý định logarit tách pha giữa huấn luyện và suy luận kết hợp trọng số hành vi bảo toàn thang đo hoặc học tự thích nghi có miền chặn khắc phục hiệu quả hạn chế trên, nâng cao độ chính xác xếp hạng với mức ý nghĩa thống kê cao ($p < 0{,}01$) và vượt mức tham chiếu của công bố gốc SIGIR 2024 trên các thước đo đánh giá.
+Nghiên cứu đã đánh giá thực nghiệm độc lập mô hình BIPN trên Tmall và Retailrocket, so sánh với LightGCN và phân tích hai hướng tiếp cận cải tiến. Ba kết luận chính gồm: (1) khai thác hành vi phụ trợ qua đồ thị toàn cục cải thiện rõ rệt so với mô hình đơn hành vi, và trên Retailrocket nâng tỷ lệ đỉnh thuộc thành phần liên thông lớn nhất từ 13{,}3\% lên 98{,}0\%; (2) trọng số nghịch đảo tần suất trên khung chưa đồng bộ làm HR@10 trên Tmall giảm mạnh và làm embedding người dùng co cụm; (3) trên khung đã đồng bộ, hệ số điều hòa logarit chỉ dùng khi xếp hạng nâng độ chính xác có ý nghĩa thống kê và vượt mức công bố gốc trên Tmall, trong khi trọng số hành vi cố định hoặc học được đóng góp không đáng kể.
 
-Trong các giai đoạn nghiên cứu tiếp theo, việc mở rộng cơ chế điều hòa ý định tách pha sang các kiến trúc đồ thị siêu liên kết phụ thuộc thời gian và tích hợp thông tin ngữ nghĩa đa phương thức của sản phẩm là những hướng phát triển tiềm năng nhằm nâng cao hơn nữa chất lượng cá nhân hóa trong thực tiễn.
+Nghiên cứu còn một số hạn chế. Trên Retailrocket, phần lớn món hàng của tập kiểm tra đã có trong giỏ hàng của chính người dùng, nên mức HR@10 kiểm tra cao chưa phản ánh đầy đủ khả năng gợi ý món hàng mới. Hướng tiếp cận 1 không được chạy với khung cơ sở không trọng số trên Tmall, nên chưa tách được ảnh hưởng của trọng số và của khung cơ sở chưa đồng bộ. Ngoài ra, mỗi cấu hình chỉ được huấn luyện với một hạt giống ngẫu nhiên. Trong các nghiên cứu tiếp theo, có thể đánh giá lại trên tập kiểm tra loại trừ các món đã có trong giỏ hàng, lặp lại thực nghiệm với nhiều hạt giống, và mở rộng cơ chế điều hòa tách pha sang các kiến trúc đồ thị có yếu tố thời gian.
 
 \begin{credits}
 \subsubsection*{\discintname}
-Các tác giả khẳng định không có xung đột lợi ích liên quan đến việc thực hiện và công bố bài báo nghiên cứu này. Toàn bộ mã nguồn, dữ liệu thực nghiệm và tệp nhật ký huấn luyện đều được lưu trữ minh bạch phục vụ công tác kiểm chứng khoa học.
+Các tác giả khẳng định không có xung đột lợi ích liên quan đến việc thực hiện và công bố bài báo nghiên cứu này. Mã nguồn và các kịch bản thực nghiệm được lưu trong kho mã của nhóm; nhật ký huấn luyện và các checkpoint được lưu trữ riêng để phục vụ việc kiểm chứng.
 \end{credits}
 
 \bibliographystyle{splncs04}
